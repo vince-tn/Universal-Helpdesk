@@ -175,27 +175,48 @@ if (! function_exists('brand_mark')) {
 
     function brand_mark(int $size = 32): string
     {
-        return <<<SVG
-        <svg class="brand-mark" width="{$size}" height="{$size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g class="stub">
-                <defs>
-                    <linearGradient id="uhdMark" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#8b5cf6"/>
-                        <stop offset="55%" stop-color="#c341c7"/>
-                        <stop offset="100%" stop-color="#f472b6"/>
-                    </linearGradient>
-                </defs>
-                <path d="M4 9H20V13.4A2.6 2.6 0 0 0 20 18.6V23H4V18.6A2.6 2.6 0 0 0 4 13.4V9Z"
-                    fill="url(#uhdMark)" stroke="none"/>
-                <path d="M12.2 10.4V21.6" stroke="#ffffff" stroke-width="2" stroke-dasharray="2 2.6" stroke-linecap="round" opacity="0.85"/>
-                <rect x="14.6" y="12.4" width="3.4" height="2.1" rx="0.6" fill="#ffffff" opacity="0.9"/>
-                <rect x="14.6" y="16" width="3.4" height="2.1" rx="0.6" fill="#ffffff" opacity="0.9"/>
-            </g>
-            <g class="orbit-dot">
-                <rect x="24.4" y="5.4" width="5" height="5" rx="1.6" fill="#f5a623" stroke="none"/>
-            </g>
-        </svg>
-        SVG;
+        return '<svg class="brand-mark" width="' . $size . '" height="' . $size . '" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+            . chick_ticket_paths('var(--mark-ticket, #2f6fe0)', 'var(--mark-eye, #14213d)')
+            . '</svg>';
+    }
+}
+
+if (! function_exists('chick_ticket_paths')) {
+
+    function chick_ticket_paths(string $ticket, string $eye): string
+    {
+        return '<path d="M5 7H27A3 3 0 0 1 30 10V13A3 3 0 0 0 30 19V22A3 3 0 0 1 27 25H5A3 3 0 0 1 2 22V19A3 3 0 0 0 2 13V10A3 3 0 0 1 5 7Z" fill="' . $ticket . '"/>'
+            . '<path d="M23 9.6V22.4" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1.6 2" stroke-linecap="round" opacity="0.6"/>'
+            . '<path d="M12.2 10.9C11.7 9.3 12.7 8.3 14.1 8.7" stroke="#ffc93c" stroke-width="1.7" stroke-linecap="round"/>'
+            . '<circle cx="12.6" cy="16.6" r="6" fill="#ffc93c"/>'
+            . '<path d="M8.7 17.7C10.2 19.8 12.3 19.9 13.4 18.6" stroke="#e8a400" stroke-width="1.3" stroke-linecap="round"/>'
+            . '<circle cx="14.4" cy="15.2" r="1.1" fill="' . $eye . '"/>'
+            . '<path d="M18.1 15.9L21.2 17.1L18.1 18.3Z" fill="#ff8a34"/>';
+    }
+}
+
+if (! function_exists('palette_for')) {
+
+    function palette_for(?string $email): string
+    {
+        $domain = strtolower(trim((string) substr((string) strrchr((string) $email, '@'), 1)));
+        $labels = $domain === '' ? [] : explode('.', $domain);
+
+        return match (true) {
+            in_array('echoglobal', $labels, true) => 'echo',
+            in_array('naiscorp', $labels, true)   => 'nais',
+            default                               => 'covau',
+        };
+    }
+}
+
+if (! function_exists('current_palette')) {
+
+    function current_palette(): ?string
+    {
+        $user = current_user();
+
+        return $user === null ? null : palette_for($user['email'] ?? '');
     }
 }
 
@@ -223,7 +244,7 @@ if (! function_exists('brand_lockup')) {
         $b = brand();
 
         if ($b->logo === '') {
-            return brand_mark($size) . ' ' . esc($b->name);
+            return brand_mark($size) . '<span class="brand-text">' . esc($b->name) . '</span>';
         }
 
         $src = esc(asset($b->logo), 'attr');
@@ -244,8 +265,9 @@ if (! function_exists('brand_css')) {
     function brand_css(): string
     {
         $sheet = brand()->stylesheet;
+        $out   = $sheet === '' ? '' : '<link rel="stylesheet" href="' . esc(asset($sheet), 'attr') . '">';
 
-        return $sheet === '' ? '' : '<link rel="stylesheet" href="' . esc(asset($sheet), 'attr') . '">';
+        return $out . '<link rel="stylesheet" href="' . esc(asset('css/theme.css'), 'attr') . '">';
     }
 }
 
@@ -253,23 +275,40 @@ if (! function_exists('theme_head')) {
 
     function theme_head(): string
     {
-        $b     = brand();
-        $extra = '';
+        $b       = brand();
+        $palette = current_palette();
+        $known   = json_encode($palette);
+        $icons   = json_encode([
+            'covau' => asset('favicon-covau.svg'),
+            'echo'  => asset('favicon-echo.svg'),
+            'nais'  => asset('favicon-nais.svg'),
+        ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+        $icon = $b->icon !== ''
+            ? '<link rel="icon" type="image/png" href="' . esc(asset($b->icon), 'attr') . '">'
+            : '<link rel="icon" type="image/svg+xml" id="uhd-favicon" href="' . esc(asset('favicon-' . ($palette ?? 'covau') . '.svg'), 'attr') . '">';
 
-        if ($b->icon !== '') {
-            $extra .= '<link rel="icon" type="image/png" href="' . esc(asset($b->icon), 'attr') . '">' . "\n";
-        }
-
-        return $extra . <<<HTML
+        return $icon . "\n" . <<<HTML
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap">
         <script>
         (function () {
+            var el = document.documentElement;
             try {
                 var saved = localStorage.getItem('uhd-theme');
                 var t = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', t);
+                el.setAttribute('data-theme', t);
             } catch (e) {}
+            var p = {$known};
+            try {
+                if (p) { localStorage.setItem('uhd-palette', p); } else { p = localStorage.getItem('uhd-palette'); }
+                if (localStorage.getItem('uhd-sidebar') === 'collapsed') { el.setAttribute('data-sidebar', 'collapsed'); }
+            } catch (e) {}
+            if (['covau', 'echo', 'nais'].indexOf(p) < 0) { p = 'covau'; }
+            el.setAttribute('data-palette', p);
+            var icons = {$icons};
+            var fav = document.getElementById('uhd-favicon');
+            if (fav && icons[p]) { fav.setAttribute('href', icons[p]); }
         })();
         </script>
         HTML;
@@ -291,6 +330,22 @@ if (! function_exists('theme_toggle_script')) {
             }
             document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
                 b.addEventListener('click', flip);
+            });
+            document.querySelectorAll('[data-sidebar-toggle]').forEach(function (b) {
+                function sync() {
+                    var shut = document.documentElement.getAttribute('data-sidebar') === 'collapsed';
+                    b.setAttribute('aria-expanded', shut ? 'false' : 'true');
+                    b.setAttribute('aria-label', shut ? 'Expand menu' : 'Collapse menu');
+                    b.setAttribute('title', shut ? 'Expand menu' : 'Collapse menu');
+                }
+                b.addEventListener('click', function () {
+                    var el = document.documentElement;
+                    var shut = el.getAttribute('data-sidebar') !== 'collapsed';
+                    if (shut) { el.setAttribute('data-sidebar', 'collapsed'); } else { el.removeAttribute('data-sidebar'); }
+                    try { localStorage.setItem('uhd-sidebar', shut ? 'collapsed' : 'open'); } catch (e) {}
+                    sync();
+                });
+                sync();
             });
         })();
         </script>
@@ -348,6 +403,10 @@ if (! function_exists('icon')) {
 
             'sparkle' => '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/>',
             'moon' => '<path d="M19 14.5A7.5 7.5 0 019.5 5a1 1 0 00-1.3-1.2A8.5 8.5 0 1020.2 15.8 1 1 0 0019 14.5z"/>',
+            'sidebar' => '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/><path d="M15.5 10l-2 2 2 2"/>',
+            'bars' => '<path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/>',
+            'pie' => '<path d="M12 3.5a8.5 8.5 0 108.5 8.5H12V3.5z"/><path d="M15 3.9A8.5 8.5 0 0120.1 9H15V3.9z"/>',
+            'gauge' => '<path d="M4.5 16.5a7.5 7.5 0 1115 0"/><path d="M12 16.5l3.5-4.5"/>',
         ];
 
         $body = $paths[$name] ?? $paths['ticket'];

@@ -9,79 +9,54 @@
     <?= brand_css() ?>
 </head>
 <body>
-    <?php $user = current_user(); ?>
+    <?php
+        $user = current_user();
+        $here = uri_string();
+        $link = static function (string $href, string $iconName, string $label, bool $active, string $extra = '') {
+            return '<a href="' . esc($href, 'attr') . '" class="' . ($active ? 'active' : '') . '" title="' . esc($label, 'attr') . '">'
+                . icon($iconName)
+                . '<span class="nav-label">' . esc($label) . '</span>'
+                . $extra
+                . '</a>';
+        };
+    ?>
     <div class="app-shell">
         <aside class="sidebar">
-            <div class="brand">
-                <?= brand_lockup(30) ?>
+            <div class="sidebar-head">
+                <a class="brand" href="/tickets" title="<?= esc(brand_name(), 'attr') ?>">
+                    <?= brand_lockup(30) ?>
+                </a>
+                <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Collapse menu" aria-expanded="true">
+                    <?= icon('sidebar', 18) ?>
+                </button>
             </div>
             <div class="tagline"><?= esc(brand()->tagline) ?></div>
 
             <nav>
-                <a href="/tickets" class="<?= uri_string() === 'tickets' ? 'active' : '' ?>">
-                    <?= icon('dashboard') ?>
-                    <?= $user['role'] === 'requester' ? 'My Tickets' : 'Dashboard' ?>
-                </a>
-                <a href="/tickets/new" class="<?= uri_string() === 'tickets/new' ? 'active' : '' ?>">
-                    <?= icon('plus') ?>
-                    New Ticket
-                </a>
-                <a href="/rooms" class="<?= str_starts_with(uri_string(), 'rooms') ? 'active' : '' ?>">
-                    <?= icon('building') ?>
-                    Room bookings
-                </a>
+                <?= $link('/tickets', 'dashboard', $user['role'] === 'requester' ? 'My Tickets' : 'Dashboard', $here === 'tickets') ?>
+                <?= $link('/tickets/new', 'plus', 'New Ticket', $here === 'tickets/new') ?>
+                <?= $link('/rooms', 'building', 'Room bookings', str_starts_with($here, 'rooms')) ?>
 
                 <?php $unread = unread_notifications(); ?>
-                <a href="/notifications" class="<?= uri_string() === 'notifications' ? 'active' : '' ?>">
-                    <?= icon('mail') ?>
-                    Notifications
-                    <?php if ($unread > 0): ?><span class="nav-badge"><?= $unread > 99 ? '99+' : $unread ?></span><?php endif ?>
-                </a>
+                <?= $link('/notifications', 'mail', 'Notifications', $here === 'notifications', $unread > 0 ? '<span class="nav-badge">' . ($unread > 99 ? '99+' : $unread) . '</span>' : '') ?>
 
                 <?php if ($user['role'] === 'superadmin'): ?>
-                    <div class="nav-section-label">Administration</div>
-                    <a href="/reports" class="<?= uri_string() === 'reports' ? 'active' : '' ?>">
-                        <?= icon('trend') ?>
-                        Reports
-                    </a>
-                    <a href="/admin/users" class="<?= str_starts_with(uri_string(), 'admin/users') ? 'active' : '' ?>">
-                        <?= icon('users') ?>
-                        Manage Staff
-                    </a>
-                    <a href="/admin/access" class="<?= str_starts_with(uri_string(), 'admin/access') ? 'active' : '' ?>">
-                        <?= icon('lock') ?>
-                        Sign-up Access
-                    </a>
-                    <a href="/admin/departments" class="<?= str_starts_with(uri_string(), 'admin/departments') ? 'active' : '' ?>">
-                        <?= icon('department') ?>
-                        Departments
-                    </a>
-                    <a href="/admin/knowledge-review" class="<?= str_starts_with(uri_string(), 'admin/knowledge-review') ? 'active' : '' ?>">
-                        <?= icon('check') ?>
-                        Knowledge review
-                    </a>
-                    <a href="/admin/sla" class="<?= str_starts_with(uri_string(), 'admin/sla') ? 'active' : '' ?>">
-                        <?= icon('clock') ?>
-                        SLA targets
-                    </a>
+                    <div class="nav-section-label"><span>Administration</span></div>
+                    <?= $link('/reports', 'trend', 'Reports', $here === 'reports') ?>
+                    <?= $link('/admin/users', 'users', 'Manage Staff', str_starts_with($here, 'admin/users')) ?>
+                    <?= $link('/admin/access', 'lock', 'Sign-up Access', str_starts_with($here, 'admin/access')) ?>
+                    <?= $link('/admin/departments', 'department', 'Departments', str_starts_with($here, 'admin/departments')) ?>
+                    <?= $link('/admin/knowledge-review', 'check', 'Knowledge review', str_starts_with($here, 'admin/knowledge-review')) ?>
+                    <?= $link('/admin/sla', 'clock', 'SLA targets', str_starts_with($here, 'admin/sla')) ?>
                 <?php elseif (\App\Libraries\Org::canOpenAdmin($user)): ?>
-                    <div class="nav-section-label">Your departments</div>
-                    <a href="/admin/departments" class="<?= str_starts_with(uri_string(), 'admin/departments') ? 'active' : '' ?>">
-                        <?= icon('department') ?>
-                        Departments &amp; AI knowledge
-                    </a>
-                    <a href="/admin/knowledge-review" class="<?= str_starts_with(uri_string(), 'admin/knowledge-review') ? 'active' : '' ?>">
-                        <?= icon('check') ?>
-                        Knowledge review
-                    </a>
+                    <div class="nav-section-label"><span>Your departments</span></div>
+                    <?= $link('/admin/departments', 'department', 'Departments & AI knowledge', str_starts_with($here, 'admin/departments')) ?>
+                    <?= $link('/admin/knowledge-review', 'check', 'Knowledge review', str_starts_with($here, 'admin/knowledge-review')) ?>
                 <?php else: ?>
                     <?php $knowledgeDept = \App\Libraries\Org::knowledgeOnlyDepartment($user); ?>
                     <?php if ($knowledgeDept !== null): ?>
-                        <div class="nav-section-label">Your department</div>
-                        <a href="/admin/departments/<?= (int) $knowledgeDept['id'] ?>/knowledge" class="<?= str_starts_with(uri_string(), 'admin/departments') ? 'active' : '' ?>">
-                            <?= icon('inbox') ?>
-                            AI knowledge
-                        </a>
+                        <div class="nav-section-label"><span>Your department</span></div>
+                        <?= $link('/admin/departments/' . (int) $knowledgeDept['id'] . '/knowledge', 'inbox', 'AI knowledge', str_starts_with($here, 'admin/departments')) ?>
                     <?php endif ?>
                 <?php endif ?>
             </nav>
@@ -89,19 +64,20 @@
             <div class="sidebar-spacer"></div>
 
             <div class="user-card">
-                <div class="who">
+                <a class="who" href="/account" title="<?= esc(($user['name'] ?? '') . ' - your account', 'attr') ?>">
                     <div class="user-avatar"><?= esc(strtoupper(substr($user['name'] ?? '?', 0, 1))) ?></div>
-                    <div>
+                    <div class="who-text">
                         <div class="name"><?= esc($user['name'] ?? '') ?></div>
-                        <div class="role"><?= esc($user['role'] ?? '') ?><?= $user['department'] ? ' · ' . esc($user['department']) : '' ?></div>
+                        <div class="role"><?= esc(role_label((string) ($user['role'] ?? ''))) ?><?= $user['department'] ? ' · ' . esc($user['department']) : '' ?></div>
                     </div>
+                </a>
+                <div class="user-actions">
+                    <?= theme_toggle() ?>
+                    <form class="logout-form" action="/logout" method="post">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="logout-btn" title="Log out"><?= icon('logout') ?> <span class="nav-label">Log out</span></button>
+                    </form>
                 </div>
-                <?= theme_toggle() ?>
-
-                <form class="logout-form" action="/logout" method="post">
-                    <?= csrf_field() ?>
-                    <button type="submit" class="logout-btn"><?= icon('logout') ?> Log out</button>
-                </form>
             </div>
         </aside>
 

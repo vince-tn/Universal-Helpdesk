@@ -452,17 +452,18 @@ class TicketController extends BaseController
             static fn ($d) => (int) $d['is_active'] === 1
         );
 
-        $services = \Config\Database::connect()->table('services')->where('is_active', 1)
-            ->orderBy('sort_order', 'ASC')->get()->getResultArray();
-        $activeNames = array_map('strtolower', array_column($active, 'name'));
-        $services    = array_values(array_filter($services, static fn ($s) => in_array(strtolower($s['department']), $activeNames, true)));
+        $room     = (int) ($this->request->getGet('room') ?? 0);
+        $roomName = '';
+
+        if ($room > 0 && $this->service('ops-room') !== null) {
+            $roomName = (string) ((new \App\Models\RoomModel())->find($room)['name'] ?? '');
+        }
 
         return view('tickets/create', [
-            'user'        => current_user(),
-            'roles'       => array_values($active),
-            'services'    => $services,
-            'departments' => departments(),
-            'room'        => (int) ($this->request->getGet('room') ?? 0),
+            'user'     => current_user(),
+            'roles'    => array_values($active),
+            'room'     => $roomName !== '' ? $room : 0,
+            'roomName' => $roomName,
         ]);
     }
 
