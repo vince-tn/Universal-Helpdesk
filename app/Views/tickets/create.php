@@ -212,40 +212,103 @@
             return;
         }
 
+        var preview = null;
+        if (isImage) {
+            preview = document.createElement('img');
+            preview.src = URL.createObjectURL(file);
+            preview.alt = file.name || 'attachment';
+            preview.className = 'is-uploading';
+            insert(preview);
+        }
+
+        pending++;
         setStatus('Uploading ' + (file.name || 'image') + '…', 'busy');
 
-        var body = new FormData();
-        body.append('image', file);
-        body.append(CSRF_NAME, CSRF_HASH);
+        (isImage ? limitImage(file) : Promise.resolve(file)).then(function (ready) {
+            var body = new FormData();
+            body.append('image', ready, ready.name || file.name || 'image.png');
+            body.append(CSRF_NAME, CSRF_HASH);
 
-        fetch('/tickets/attachments', {
-            method: 'POST', body: body, credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            return fetch('/tickets/attachments', {
+                method: 'POST', body: body, credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function (r) { return r.json(); });
         })
-            .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (!data || !data.ok) {
+                    if (preview) preview.remove();
                     setStatus(data && data.error ? data.error : 'That image could not be uploaded.', 'error');
                     return;
                 }
-                surface.focus();
 
                 if (data.kind === 'file') {
                     var a = document.createElement('a');
                     a.href = data.url;
                     a.textContent = 'Attachment: ' + (data.name || file.name || 'file');
+                    surface.focus();
                     insert(a);
+                } else if (preview) {
+                    preview.setAttribute('data-src', data.url);
+                    preview.classList.remove('is-uploading');
                 } else {
                     var img = document.createElement('img');
                     img.src = data.url;
                     img.alt = file.name || 'attachment';
+                    surface.focus();
                     insert(img);
                 }
                 setStatus('');
             })
             .catch(function () {
+                if (preview) preview.remove();
                 setStatus('That image could not be uploaded — check your connection and try again.', 'error');
-            });
+            })
+            .then(function () { pending--; });
+    }
+
+    var pending = 0;
+    var MAX_SIDE = 2560;
+    var MAX_BYTES_UNTOUCHED = 1536 * 1024;
+
+    function limitImage(file) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type || '') || !window.HTMLCanvasElement) {
+            return Promise.resolve(file);
+        }
+
+        return new Promise(function (resolve) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+                var w = img.naturalWidth, h = img.naturalHeight;
+                var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+                URL.revokeObjectURL(url);
+
+                if (scale === 1 && file.size <= MAX_BYTES_UNTOUCHED) {
+                    resolve(file);
+                    return;
+                }
+
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(w * scale);
+                canvas.height = Math.round(h * scale);
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                canvas.toBlob(function (blob) {
+                    if (!blob || blob.size >= file.size) {
+                        resolve(file);
+                        return;
+                    }
+                    var base = (file.name || 'image').replace(/\.[^.]+$/, '');
+                    resolve(new File([blob], base + '.jpg', { type: 'image/jpeg' }));
+                }, 'image/jpeg', 0.9);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+            img.src = url;
+        });
     }
 
     function insert(node) {
@@ -302,7 +365,20 @@
     });
 
     form.addEventListener('submit', function (e) {
-        hidden.value = surface.innerHTML;
+        if (pending > 0) {
+            e.preventDefault();
+            setStatus('Your image is still uploading. Submit again once it finishes.', 'error');
+            return;
+        }
+
+        var copy = surface.cloneNode(true);
+        copy.querySelectorAll('img.is-uploading').forEach(function (img) { img.remove(); });
+        copy.querySelectorAll('img[data-src]').forEach(function (img) {
+            img.setAttribute('src', img.getAttribute('data-src'));
+            img.removeAttribute('data-src');
+            img.removeAttribute('class');
+        });
+        hidden.value = copy.innerHTML;
 
         var plain = (surface.innerText || '').replace(/\s+/g, ' ').trim();
         var hasImage = surface.querySelector('img') !== null;

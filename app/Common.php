@@ -423,6 +423,10 @@ if (! function_exists('asset')) {
         $path = ltrim($path, '/');
         $file = FCPATH . $path;
 
+        if (\App\Controllers\AssetController::resolve($path) !== null) {
+            return '/static/' . $path . '?v=' . filemtime($file);
+        }
+
         return '/' . $path . (is_file($file) ? '?v=' . filemtime($file) : '');
     }
 }

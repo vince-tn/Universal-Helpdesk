@@ -13,6 +13,7 @@ use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
 use App\Filters\AuthFilter;
+use App\Filters\Compress;
 use App\Filters\GuestFilter;
 use App\Filters\SecurityHeaders;
 
@@ -32,6 +33,7 @@ class Filters extends BaseFilters
         'auth'          => AuthFilter::class,
         'guest'         => GuestFilter::class,
         'securityheaders' => SecurityHeaders::class,
+        'compress'      => Compress::class,
         'securityheaders' => SecurityHeaders::class,
     ];
 
@@ -44,6 +46,7 @@ class Filters extends BaseFilters
             'pagecache',
             'performance',
             'toolbar',
+            'compress',
         ],
     ];
 

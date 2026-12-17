@@ -1013,3 +1013,5 @@ tr.ticket-row:hover { background: var(--brand-soft); }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar-toggle svg { transition: none; }
 }
+
+.rt-surface img.is-uploading { opacity: .55; filter: saturate(.6); }

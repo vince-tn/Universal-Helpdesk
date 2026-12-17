@@ -3,6 +3,7 @@
 use CodeIgniter\Router\RouteCollection;
 
 $routes->get('/', 'Home::index');
+$routes->get('static/(:any)', 'AssetController::show/$1');
 
 $routes->group('', ['filter' => 'guest'], static function (RouteCollection $routes) {
     $routes->get('login', 'AuthController::loginForm');

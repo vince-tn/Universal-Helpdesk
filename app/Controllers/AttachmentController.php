@@ -124,6 +124,7 @@ class AttachmentController extends BaseController
             ->setHeader('Content-Type', $mime)
             ->setHeader('Content-Length', (string) filesize($path))
 
+            ->removeHeader('Cache-Control')
             ->setHeader('Cache-Control', 'private, max-age=31536000, immutable')
 
             ->setHeader('X-Content-Type-Options', 'nosniff')
