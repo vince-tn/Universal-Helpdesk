@@ -8,6 +8,7 @@ use App\Libraries\Approvals;
 use App\Libraries\BulkTickets;
 use App\Libraries\ExportGuard;
 use App\Libraries\Html;
+use App\Libraries\KnowledgeFiles;
 use App\Libraries\KnowledgeReview;
 use App\Libraries\Mentions;
 use App\Libraries\Notifier;
@@ -749,7 +750,8 @@ class TicketController extends BaseController
             'meta'       => $meta,
             'staff'      => Org::assignableStaff($fields),
             'assignedTo' => $assignedTo,
-            'messages'   => $this->withVotes($this->messageModel->forTicket($id, $this->canManage($fields, $user)), $fields, $user),
+            'messages'   => KnowledgeFiles::withFiles($this->withVotes($this->messageModel->forTicket($id, $this->canManage($fields, $user)), $fields, $user)),
+            'kbFiles'    => $this->canManage($fields, $user) ? (new KnowledgeFiles())->shareableFor(ticket_department($fields)) : [],
             'canManage'  => $this->canManage($fields, $user),
             'events'     => Activity::forTicket($id),
             'approvals'  => (new Approvals())->forTicket($id),
@@ -1183,10 +1185,18 @@ class TicketController extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        $body = trim((string) $this->request->getPost('body'));
+        $body    = trim((string) $this->request->getPost('body'));
+        $kbFiles = $this->canManage($fields, $user) ? $this->pickedFiles($fields) : [];
+
+        if ($body === '' && $kbFiles !== []) {
+            $body = count($kbFiles) === 1 ? 'Here is the document.' : 'Here are the documents.';
+        }
+
         if ($body === '') {
             return redirect()->back()->with('error', 'Message cannot be empty.');
         }
+
+        $body .= KnowledgeFiles::attachedNote($kbFiles);
 
         if (in_array((string) ($fields['Status'] ?? ''), ['Closed', 'Cancelled'], true)) {
             return redirect()->to("/tickets/{$id}")->with('error', 'This ticket is closed. Raise a new ticket if it comes back.');
@@ -1221,6 +1231,10 @@ class TicketController extends BaseController
             return redirect()->back()->with('error', 'Your message could not be saved. Please try again.');
         }
 
+        if ($kbFiles !== []) {
+            (new KnowledgeFiles())->attach((int) $messageId, $kbFiles);
+        }
+
         if ($selfApproved) {
             $this->messageModel->reviewSolution((int) $messageId, TicketMessageModel::SOLUTION_APPROVED, (int) $user['id']);
         } elseif ($isSolution) {
@@ -1246,6 +1260,20 @@ class TicketController extends BaseController
         }
 
         return $redirect;
+    }
+
+    private function pickedFiles(array $fields): array
+    {
+        $picked = array_map('intval', (array) ($this->request->getPost('kb_files') ?? []));
+
+        if ($picked === []) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            (new KnowledgeFiles())->shareableFor(ticket_department($fields)),
+            static fn ($f) => in_array((int) $f['id'], $picked, true)
+        ));
     }
 
     public function assist(string $id)
@@ -1344,6 +1372,10 @@ class TicketController extends BaseController
     {
         if ($fields !== null && ($user = current_user()) !== null) {
             $message = $this->withVotes([$message], $fields, $user)[0];
+        }
+
+        if (! isset($message['files'])) {
+            $message = KnowledgeFiles::withFiles([$message])[0];
         }
 
         return render_message($message);

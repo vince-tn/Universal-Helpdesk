@@ -170,6 +170,157 @@
     </section>
 <?php endforeach ?>
 
+<?php
+    $useLabels = [
+        'none'  => 'Don\'t read it',
+        'learn' => 'Learn from it',
+        'rules' => 'Rules to follow',
+    ];
+    $articleOptions = static function (array $articles, $selected): string {
+        $out = '<option value="">None</option>';
+        foreach ($articles as $a) {
+            $out .= '<option value="' . (int) $a['id'] . '"' . ((int) $selected === (int) $a['id'] ? ' selected' : '') . '>' . esc($a['title']) . '</option>';
+        }
+        return $out;
+    };
+?>
+
+<h3 class="section-title" id="documents"><?= icon('book', 16) ?> Documents and images</h3>
+
+<div class="form-card kb-upload">
+    <form action="<?= $base ?>/files" method="post" enctype="multipart/form-data" data-kb-form>
+        <?= csrf_field() ?>
+        <div class="kb-upload-top">
+            <label class="kb-drop">
+                <input type="file" name="file" required accept=".pdf,.docx,.xlsx,.doc,.xls,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp" data-kb-file>
+                <span class="kb-drop-ico"><?= icon('download', 20) ?></span>
+                <span class="kb-drop-text"><b data-kb-name>Choose a file</b><small>PDF, Word, Excel, text, CSV or an image, up to 10 MB</small></span>
+            </label>
+            <div class="field">
+                <label for="kb-title">Name</label>
+                <input type="text" id="kb-title" name="title" maxlength="<?= (int) $limits['title'] ?>" value="<?= esc(old('title')) ?>" placeholder="Leave blank to use the file name">
+            </div>
+        </div>
+
+        <div class="kb-uses">
+            <fieldset class="kb-use">
+                <legend>The assistant should</legend>
+                <?php foreach ($useLabels as $value => $label): ?>
+                    <label class="kb-choice">
+                        <input type="radio" name="ai_use" value="<?= $value ?>" <?= (old('ai_use') ?: 'learn') === $value ? 'checked' : '' ?>>
+                        <span><?= esc($label) ?></span>
+                    </label>
+                <?php endforeach ?>
+            </fieldset>
+            <fieldset class="kb-use">
+                <legend>Handing it out</legend>
+                <label class="kb-choice">
+                    <input type="checkbox" name="shareable" value="1" <?= old('shareable') ? 'checked' : '' ?> data-kb-share>
+                    <span>Send it to people who ask for it</span>
+                </label>
+                <div class="kb-share-more" data-kb-share-more>
+                    <input type="text" name="send_when" maxlength="<?= (int) $limits['keywords'] ?>" value="<?= esc(old('send_when')) ?>" placeholder="When to send it, e.g. leave form, apply for leave, vacation request" aria-label="When to send it">
+                    <?php if ($articles !== []): ?>
+                        <select name="article_id" aria-label="Send it with an article">
+                            <?= str_replace('>None<', '>Not tied to an article<', $articleOptions($articles, old('article_id'))) ?>
+                        </select>
+                    <?php endif ?>
+                </div>
+            </fieldset>
+        </div>
+
+        <button type="submit" class="btn btn-sm" data-kb-submit><?= icon('plus', 15) ?> Upload</button>
+    </form>
+</div>
+
+<?php if ($files !== []): ?>
+    <div class="kb-files">
+        <?php foreach ($files as $f): ?>
+            <?php
+                $fid    = (int) $f['id'];
+                $failed = $f['read_status'] === 'failed';
+                $isImg  = \App\Libraries\KnowledgeFiles::isImage($f);
+                $href   = \App\Libraries\KnowledgeFiles::url($f);
+            ?>
+            <details class="kb-file<?= $failed ? ' is-failed' : '' ?>">
+                <summary>
+                    <span class="kb-file-ico"><?php if ($isImg): ?><img src="<?= esc($href, 'attr') ?>" alt="" loading="lazy"><?php else: ?><?= esc(strtoupper((string) $f['extension'])) ?><?php endif ?></span>
+                    <span class="kb-file-main">
+                        <b><?= esc($f['title']) ?></b>
+                        <small><?= esc($f['original_name']) ?>, <?= esc(\App\Libraries\KnowledgeFiles::sizeLabel((int) $f['size'])) ?></small>
+                    </span>
+                    <span class="kb-file-tags">
+                        <?php if ($f['ai_use'] === 'learn'): ?><span class="kb-tag"><?= icon('sparkle', 12) ?> Learns</span><?php endif ?>
+                        <?php if ($f['ai_use'] === 'rules'): ?><span class="kb-tag"><?= icon('shield', 12) ?> Rules</span><?php endif ?>
+                        <?php if ((int) $f['shareable'] === 1): ?><span class="kb-tag is-share"><?= icon('send', 12) ?> Sent on request</span><?php endif ?>
+                    </span>
+                    <span class="kb-file-note"><?= $failed ? icon('flag', 13) . ' ' : '' ?><?= esc((string) ($f['read_note'] ?? '')) ?></span>
+                </summary>
+                <div class="kb-file-body">
+                    <form action="/admin/departments/files/<?= $fid ?>" method="post" class="kb-file-form">
+                        <?= csrf_field() ?>
+                        <div class="field">
+                            <label for="kf-t-<?= $fid ?>">Name</label>
+                            <input type="text" id="kf-t-<?= $fid ?>" name="title" maxlength="<?= (int) $limits['title'] ?>" value="<?= esc($f['title']) ?>" required>
+                        </div>
+                        <div class="field">
+                            <label for="kf-u-<?= $fid ?>">The assistant should</label>
+                            <select id="kf-u-<?= $fid ?>" name="ai_use">
+                                <?php foreach ($useLabels as $value => $label): ?>
+                                    <option value="<?= $value ?>" <?= $f['ai_use'] === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="kf-w-<?= $fid ?>">When to send it</label>
+                            <input type="text" id="kf-w-<?= $fid ?>" name="send_when" maxlength="<?= (int) $limits['keywords'] ?>" value="<?= esc($f['send_when'] ?? '') ?>">
+                        </div>
+                        <?php if ($articles !== []): ?>
+                            <div class="field">
+                                <label for="kf-a-<?= $fid ?>">Send with article</label>
+                                <select id="kf-a-<?= $fid ?>" name="article_id"><?= $articleOptions($articles, $f['article_id']) ?></select>
+                            </div>
+                        <?php endif ?>
+                        <label class="kb-choice">
+                            <input type="checkbox" name="shareable" value="1" <?= (int) $f['shareable'] === 1 ? 'checked' : '' ?>>
+                            <span>Send it to people who ask for it</span>
+                        </label>
+                        <div class="kb-file-actions">
+                            <a class="btn btn-secondary btn-sm" href="<?= esc($href, 'attr') ?>" target="_blank" rel="noopener"><?= icon('download', 14) ?> Open</a>
+                            <button type="submit" class="btn btn-sm"><?= icon('check', 14) ?> Save and read again</button>
+                        </div>
+                    </form>
+                    <form action="/admin/departments/files/<?= $fid ?>/delete" method="post" onsubmit="return confirm('Delete this file? What the assistant learned from it is removed too.')">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="icon-btn is-danger" title="Delete file" aria-label="Delete <?= esc($f['title'], 'attr') ?>"><?= icon('trash', 15) ?></button>
+                    </form>
+                </div>
+            </details>
+        <?php endforeach ?>
+    </div>
+<?php endif ?>
+
+<script>
+(function () {
+    var form = document.querySelector('[data-kb-form]');
+    if (!form) return;
+    var input = form.querySelector('[data-kb-file]');
+    var name = form.querySelector('[data-kb-name]');
+    var share = form.querySelector('[data-kb-share]');
+    var more = form.querySelector('[data-kb-share-more]');
+    var submit = form.querySelector('[data-kb-submit]');
+    input.addEventListener('change', function () {
+        var f = input.files && input.files[0];
+        name.textContent = f ? f.name : 'Choose a file';
+        if (f && f.size > 10485760) { alert('That file is larger than 10 MB.'); input.value = ''; name.textContent = 'Choose a file'; }
+    });
+    function sync() { more.hidden = !share.checked; }
+    share.addEventListener('change', sync);
+    sync();
+    form.addEventListener('submit', function () { submit.disabled = true; submit.classList.add('is-busy'); submit.lastChild.textContent = ' Uploading and reading...'; });
+})();
+</script>
+
 <h3 class="section-title"><?= icon('shield', 16) ?> Guardrails</h3>
 
 <div class="form-card">

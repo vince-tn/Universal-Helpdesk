@@ -529,6 +529,13 @@ class TicketAssistant
         ?string $confidence = null,
         ?array $article = null
     ): ?array {
+        $files = [];
+
+        if ($article !== null && ($article['id'] ?? null) !== null) {
+            $files = (new KnowledgeFiles())->forArticleId((int) $article['id']);
+            $body .= KnowledgeFiles::attachedNote($files);
+        }
+
         $id = $this->messages->post($ticketId, null, self::AUTHOR, self::ROLE, $body, $kind, $confidence);
 
         if ($id === false) {
@@ -539,6 +546,10 @@ class TicketAssistant
 
         if ($article !== null && ($article['id'] ?? null) !== null) {
             (new KnowledgeCitationModel())->record((int) $id, $ticketId, (int) $article['id']);
+        }
+
+        if ($files !== []) {
+            (new KnowledgeFiles())->attach((int) $id, $files);
         }
 
         return [

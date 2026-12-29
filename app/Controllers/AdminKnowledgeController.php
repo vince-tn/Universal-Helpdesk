@@ -4,12 +4,14 @@ namespace App\Controllers;
 
 use App\Libraries\Guardrails;
 use App\Libraries\KnowledgeBase;
+use App\Libraries\KnowledgeFiles;
 use App\Libraries\Org;
 use App\Libraries\RoutingDirectory;
 use App\Models\DepartmentModel;
 use App\Models\GuardrailModel;
 use App\Models\KnowledgeArticleModel;
 use App\Models\KnowledgeCitationModel;
+use App\Models\KnowledgeFileModel;
 use App\Models\KnowledgeRevisionModel;
 
 class AdminKnowledgeController extends BaseController
@@ -46,13 +48,24 @@ class AdminKnowledgeController extends BaseController
             ];
         }
 
-        $articles   = $this->articles->forDepartment($department['id']);
+        $articles   = array_values(array_filter(
+            $this->articles->forDepartment($department['id']),
+            static fn ($a) => empty($a['source_file_id'])
+        ));
         $articleIds = array_map(static fn ($a) => (int) $a['id'], $articles);
+
+        try {
+            $files = (new KnowledgeFileModel())->forDepartment($department['id']);
+        } catch (\Throwable $e) {
+            log_message('error', 'Could not list the knowledge files: {message}', ['message' => $e->getMessage()]);
+            $files = [];
+        }
 
         return view('admin/knowledge/index', [
             'department' => $department,
             'pageId'     => $departmentId,
             'articles'   => $articles,
+            'files'      => $files,
             'revisions'  => $this->revisions->countsByArticle($articleIds),
             'citedCount' => $this->citations->countsByArticle($articleIds),
             'rules'      => $this->guardrails->forDepartment($department['id']),
@@ -183,6 +196,122 @@ class AdminKnowledgeController extends BaseController
         $this->guardrails->delete($id);
 
         return $this->backTo((int) $rule['department_id'], 'Guardrail removed.');
+    }
+
+    public function storeFile(int $departmentId)
+    {
+        $department = $this->department($departmentId);
+        $input      = $this->fileInput($department['id']);
+
+        if (is_string($input)) {
+            return redirect()->back()->withInput()->with('error', $input);
+        }
+
+        $upload = $this->request->getFile('file');
+
+        if ($upload === null) {
+            return redirect()->back()->withInput()->with('error', 'Choose a file to upload.');
+        }
+
+        $result = (new KnowledgeFiles())->store($upload, $department['id'], $input, current_user());
+
+        if (is_string($result)) {
+            return redirect()->back()->withInput()->with('error', $result);
+        }
+
+        return $this->fileOutcome($departmentId, $result, 'uploaded');
+    }
+
+    public function updateFile(int $id)
+    {
+        $file = (new KnowledgeFileModel())->find($id) ?? throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        $this->guardScope($file['department_id']);
+
+        $departmentId = $file['department_id'] === null ? null : (int) $file['department_id'];
+        $input        = $this->fileInput($departmentId);
+
+        if (is_string($input)) {
+            return redirect()->back()->with('error', $input);
+        }
+
+        $title = trim((string) $this->request->getPost('title'));
+
+        (new KnowledgeFileModel())->update($id, [
+            'title'      => $title === '' ? $file['title'] : mb_substr($title, 0, KnowledgeArticleModel::TITLE_MAX),
+            'send_when'  => $input['send_when'],
+            'ai_use'     => $input['ai_use'],
+            'shareable'  => $input['shareable'],
+            'article_id' => $input['article_id'],
+        ]);
+
+        $result = (new KnowledgeFiles())->process($id);
+
+        return $this->fileOutcome($departmentId ?? 0, $result, 'saved');
+    }
+
+    public function deleteFile(int $id)
+    {
+        $file = (new KnowledgeFileModel())->find($id) ?? throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        $this->guardScope($file['department_id']);
+
+        (new KnowledgeFiles())->remove($file);
+
+        return $this->backTo($file['department_id'] === null ? 0 : (int) $file['department_id'], '"' . $file['title'] . '" deleted.');
+    }
+
+    private function fileInput(?int $departmentId): array|string
+    {
+        $use       = (string) $this->request->getPost('ai_use');
+        $shareable = $this->request->getPost('shareable') !== null ? 1 : 0;
+        $sendWhen  = trim(preg_replace('/\s+/u', ' ', (string) $this->request->getPost('send_when')) ?? '');
+        $articleId = (int) $this->request->getPost('article_id');
+
+        if (! in_array($use, KnowledgeFileModel::USES, true)) {
+            $use = KnowledgeFileModel::USE_NONE;
+        }
+
+        if ($use === KnowledgeFileModel::USE_NONE && $shareable === 0) {
+            return 'Choose at least one use: the assistant learns from it, follows it as rules, or sends it to people.';
+        }
+
+        if (mb_strlen($sendWhen) > KnowledgeArticleModel::KEYWORDS_MAX) {
+            return 'Keep "when to send it" under ' . KnowledgeArticleModel::KEYWORDS_MAX . ' characters.';
+        }
+
+        if ($articleId > 0) {
+            $article = $this->articles->find($articleId);
+
+            $sameScope = $article !== null
+                && ($article['department_id'] === null ? null : (int) $article['department_id']) === $departmentId;
+
+            if (! $sameScope) {
+                $articleId = 0;
+            }
+        }
+
+        return [
+            'ai_use'     => $use,
+            'shareable'  => $shareable,
+            'send_when'  => $sendWhen === '' ? null : $sendWhen,
+            'article_id' => $articleId > 0 ? $articleId : null,
+            'title'      => trim((string) $this->request->getPost('title')),
+        ];
+    }
+
+    private function fileOutcome(int $departmentId, array $file, string $verb)
+    {
+        if ($file === []) {
+            return $this->backTo($departmentId, 'File ' . $verb . '.');
+        }
+
+        $name = '"' . $file['title'] . '" ' . $verb . '.';
+
+        if ($file['read_status'] === KnowledgeFileModel::STATUS_FAILED) {
+            return redirect()->to('/admin/departments/' . $departmentId . '/knowledge')
+                ->with('error', $name . ' ' . ($file['read_note'] ?? 'It could not be read.'));
+        }
+
+        return $this->backTo($departmentId, $name . ($file['read_note'] ? ' ' . ucfirst((string) $file['read_note']) . '.' : ''));
     }
 
     private function articleInput(): array|string

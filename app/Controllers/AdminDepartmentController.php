@@ -375,6 +375,7 @@ class AdminDepartmentController extends BaseController
             );
         }
 
+        (new \App\Libraries\KnowledgeFiles())->removeForDepartment($id);
         (new KnowledgeArticleModel())->where('department_id', $id)->delete();
         (new GuardrailModel())->where('department_id', $id)->delete();
 

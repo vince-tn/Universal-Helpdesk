@@ -33,6 +33,7 @@ $routes->group('', ['filter' => 'guest'], static function (RouteCollection $rout
 $routes->post('logout', 'AuthController::logout', ['filter' => 'auth']);
 
 $routes->get('uploads/tickets/(:segment)', 'AttachmentController::show/$1', ['filter' => 'auth']);
+$routes->get('knowledge-files/(:segment)', 'KnowledgeFileController::download/$1', ['filter' => 'auth']);
 
 $routes->group('tickets', ['filter' => 'auth'], static function (RouteCollection $routes) {
     $routes->get('/', 'TicketController::index');
@@ -104,6 +105,9 @@ $routes->group('admin/departments', ['filter' => 'auth:superadmin,supervisor,tea
     $routes->post('knowledge/(:num)/delete', 'AdminKnowledgeController::deleteArticle/$1');
     $routes->post('(:num)/guardrails', 'AdminKnowledgeController::storeGuardrail/$1');
     $routes->post('guardrails/(:num)/delete', 'AdminKnowledgeController::deleteGuardrail/$1');
+    $routes->post('(:num)/files', 'AdminKnowledgeController::storeFile/$1');
+    $routes->post('files/(:num)', 'AdminKnowledgeController::updateFile/$1');
+    $routes->post('files/(:num)/delete', 'AdminKnowledgeController::deleteFile/$1');
 });
 
 $routes->group('admin/knowledge-review', ['filter' => 'auth:superadmin,supervisor,team_leader'], static function (RouteCollection $routes) {

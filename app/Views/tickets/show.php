@@ -200,6 +200,34 @@
                                 <?php endforeach ?>
                             </select>
                         <?php endif ?>
+                        <?php if (! empty($kbFiles)): ?>
+                            <details class="menu kb-attach" data-kb-attach>
+                                <summary class="btn btn-secondary btn-sm"><?= icon('book', 14) ?> <span data-kb-label>Attach document</span> <?= icon('chevron-down', 12) ?></summary>
+                                <div class="menu-pop kb-attach-pop">
+                                    <?php foreach ($kbFiles as $f): ?>
+                                        <label class="kb-attach-opt">
+                                            <input type="checkbox" name="kb_files[]" value="<?= (int) $f['id'] ?>">
+                                            <span><?= esc($f['title']) ?></span>
+                                            <small><?= esc(\App\Libraries\KnowledgeFiles::typeLabel((string) $f['extension'])) ?></small>
+                                        </label>
+                                    <?php endforeach ?>
+                                </div>
+                            </details>
+                            <script>
+                            (function () {
+                                var menu = document.querySelector('[data-kb-attach]');
+                                var box = document.getElementById('composer-body');
+                                if (!menu || !box) return;
+                                var label = menu.querySelector('[data-kb-label]');
+                                menu.addEventListener('change', function () {
+                                    var n = menu.querySelectorAll('input:checked').length;
+                                    label.textContent = n === 0 ? 'Attach document' : n + ' attached';
+                                    menu.classList.toggle('has-picks', n > 0);
+                                    box.required = n === 0;
+                                });
+                            })();
+                            </script>
+                        <?php endif ?>
                     <?php else: ?>
                         <span class="composer-hint">
                             The assistant reads your replies. Say it's sorted and it'll mark the ticket resolved.
