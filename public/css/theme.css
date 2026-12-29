@@ -1879,3 +1879,15 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .btn.is-busy::before { animation-duration: 1.6s; }
   .dash-line .dot { transition: none; }
 }
+
+.stat b { font-variant-numeric: tabular-nums; }
+.stat-strip.is-first .stat-ico { animation: stat-ico-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.stat-strip.is-first .stat:nth-child(2) .stat-ico { animation-delay: 0.07s; }
+.stat-strip.is-first .stat:nth-child(3) .stat-ico { animation-delay: 0.14s; }
+.stat-strip.is-first .stat:nth-child(4) .stat-ico { animation-delay: 0.21s; }
+@keyframes stat-ico-in { from { transform: scale(0.6) rotate(-12deg); opacity: 0; } }
+.stat.is-changed b { animation: stat-flash 1.4s ease both; }
+@keyframes stat-flash { 0%, 40% { color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) {
+  .stat-strip.is-first .stat-ico, .stat.is-changed b { animation: none; }
+}

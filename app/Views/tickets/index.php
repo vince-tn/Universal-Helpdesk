@@ -86,7 +86,7 @@
     <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>
 <?php endif ?>
 
-<div class="stat-strip">
+<div class="stat-strip" data-stats>
     <div class="stat">
         <span class="stat-ico"><?= icon('ticket', 18) ?></span>
         <b><?= $total ?></b>
@@ -255,6 +255,29 @@
 
 <script>
 (function () {
+    var strip = document.querySelector('[data-stats]');
+    if (strip && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var nums = strip.querySelectorAll('.stat b'), key = 'uhd-stats:' + location.pathname + location.search, before = null;
+        try { before = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
+        var now = [];
+        nums.forEach(function (el, i) {
+            var to = parseInt(el.textContent, 10) || 0, from = before && typeof before[i] === 'number' ? before[i] : 0;
+            now.push(to);
+            if (from === to) { return; }
+            if (before) { el.closest('.stat').classList.add('is-changed'); }
+            el.textContent = from;
+            var t0 = null, span = Math.min(900, 500 + Math.abs(to - from) * 20);
+            var step = function (t) {
+                if (t0 === null) { t0 = t + i * 70; }
+                var p = Math.max(0, Math.min(1, (t - t0) / span)), e = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(from + (to - from) * e);
+                if (p < 1) { requestAnimationFrame(step); }
+            };
+            requestAnimationFrame(step);
+        });
+        try { sessionStorage.setItem(key, JSON.stringify(now)); } catch (e) {}
+        if (!before) { strip.classList.add('is-first'); }
+    }
     // filters apply on change, search after a short pause
     var form = document.querySelector('form[data-instant]');
     if (form) {
