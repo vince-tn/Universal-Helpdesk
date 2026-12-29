@@ -176,18 +176,16 @@ if (! function_exists('brand_mark')) {
     function brand_mark(int $size = 32): string
     {
         return '<svg class="brand-mark" width="' . $size . '" height="' . $size . '" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-            . untick_mark_paths('var(--mark-ticket, #2f6fe0)', 'var(--mark-chip, #ffc24b)')
+            . untick_mark_paths('var(--mark-ticket, #2f6fe0)')
             . '</svg>';
     }
 }
 
 if (! function_exists('untick_mark_paths')) {
 
-    function untick_mark_paths(string $ticket, string $chip): string
+    function untick_mark_paths(string $fill): string
     {
-        return '<path fill-rule="evenodd" clip-rule="evenodd" d="M4 5H23A3 3 0 0 1 26 8V10.4A2.6 2.6 0 0 0 26 15.6V18A3 3 0 0 1 23 21H4A3 3 0 0 1 1 18V15.6A2.6 2.6 0 0 0 1 10.4V8A3 3 0 0 1 4 5ZM9.56 11.54L12 13.98L17.94 8.04L20.06 10.16L12 18.22L7.44 13.66Z" fill="' . $ticket . '"/>'
-            . '<path d="M21.2 7.6V18.4" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="1.2 1.9" stroke-linecap="round" opacity="0.55"/>'
-            . '<path d="M-3.94 -1.06L-1.5 1.38L4.44 -4.56L6.56 -2.44L-1.5 5.62L-6.06 1.06Z" transform="translate(24.6 24.4) rotate(22) scale(0.62)" fill="' . $chip . '"/>';
+        return '<defs><clipPath id="utmc"><circle cx="16" cy="16" r="5.9"/></clipPath><mask id="utm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path d="M7.5 4H24.5A5 5 0 0 1 29.5 9V12.6A3.4 3.4 0 0 0 29.5 19.4V23A5 5 0 0 1 24.5 28H7.5A5 5 0 0 1 2.5 23V19.4A3.4 3.4 0 0 0 2.5 12.6V9A5 5 0 0 1 7.5 4Z" fill="#fff"/><circle cx="16" cy="16" r="5.9" fill="#000"/><ellipse cx="16" cy="16" rx="10.4" ry="3.5" transform="rotate(-24 16 16)" fill="none" stroke="#000" stroke-width="2.1"/><path d="M5.6 16A10.4 3.5 0 0 0 26.4 16" transform="rotate(-24 16 16)" fill="none" stroke="#fff" stroke-width="2.1" clip-path="url(#utmc)"/></mask></defs><rect width="32" height="32" fill="' . $fill . '" mask="url(#utm)"/>';
     }
 }
 
@@ -318,7 +316,7 @@ if (! function_exists('auth_brand')) {
 
         return '<div class="auth-brand auth-wordmark">' . brand_mark(42)
             . '<span class="auth-word"><b>' . esc($b->short) . '</b>'
-            . ($rest !== '' ? '<small>' . esc($rest) . '</small>' : '') . '</span></div>';
+            . ($rest !== '' ? ' <span>' . esc($rest) . '</span>' : '') . '</span></div>';
     }
 }
 
