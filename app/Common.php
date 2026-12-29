@@ -39,7 +39,7 @@ if (! function_exists('ticket_categories')) {
 if (! function_exists('companies')) {
     function companies(): array
     {
-        $raw = (string) (env('COMPANIES') ?: 'Nais Corp,Kinect,TPC Consolidated');
+        $raw = (string) (env('COMPANIES') ?: 'Nais Corp,Kinect,TPC Consolidated,Echo Global');
 
         return array_values(array_filter(array_map('trim', explode(',', $raw))));
     }
