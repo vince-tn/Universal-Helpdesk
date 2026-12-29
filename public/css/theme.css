@@ -1017,9 +1017,9 @@ tr.ticket-row:hover { background: var(--brand-soft); }
 .rt-surface img.is-uploading { opacity: .55; filter: saturate(.6); }
 
 :root {
-  --font-display: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Host Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: 'Host Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'Host Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --radius: 6px;
   --radius-lg: 4px;
   --block: none;
@@ -1027,7 +1027,7 @@ tr.ticket-row:hover { background: var(--brand-soft); }
   --block-lg: 0 12px 32px var(--shadow-col);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-[data-palette] { --font-display: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+[data-palette] { --font-display: 'Host Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 
 body {
   font-family: var(--font-body);
@@ -1076,8 +1076,7 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-r
 .app-shell { padding: 0; gap: 0; }
 .sidebar {
   background-color: var(--sidebar-solid);
-  background-image: var(--grain);
-  background-blend-mode: soft-light;
+  background-image: none;
   border-right: 1px solid var(--sidebar-line);
 }
 [data-palette="nais"] .sidebar { background-color: #140d22; }
