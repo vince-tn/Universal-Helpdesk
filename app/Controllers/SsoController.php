@@ -99,6 +99,6 @@ class SsoController extends BaseController
         LoginSession::start($user, LoginSession::METHOD_SSO);
         log_message('info', 'sso sign in for {email}', ['email' => $email]);
 
-        return redirect()->to('/tickets')->with('success', 'Welcome back, ' . $user['name'] . '.');
+        return redirect()->to('/tickets')->with('welcome', trim((string) $user['name']));
     }
 }

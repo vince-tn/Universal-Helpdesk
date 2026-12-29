@@ -468,6 +468,11 @@ if (! function_exists('theme_toggle_script')) {
                     input.form.addEventListener('submit', function () { input.type = 'password'; draw(); });
                 }
             });
+            document.querySelectorAll('[data-hello]').forEach(function (el) {
+                var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                el.addEventListener('animationend', function (e) { if (e.animationName === 'hello') el.remove(); });
+                if (still) setTimeout(function () { el.remove(); }, 5000);
+            });
         })();
         </script>
         HTML;

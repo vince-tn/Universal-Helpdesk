@@ -52,7 +52,12 @@
 
 <div class="page-header">
     <div>
-        <h1><?= $user['role'] === 'requester' ? 'My Tickets' : 'Ticket Dashboard' ?></h1>
+        <div class="page-title">
+            <h1><?= $user['role'] === 'requester' ? 'My Tickets' : 'Ticket Dashboard' ?></h1>
+            <?php if ($hello = session()->getFlashdata('welcome')): ?>
+                <span class="hello" role="status" data-hello><?= icon('check', 14) ?> Welcome back, <?= esc($hello) ?></span>
+            <?php endif ?>
+        </div>
         <div class="subtitle">
             <?= $user['role'] === 'requester'
                 ? 'Everything you\'ve submitted, and its current status.'

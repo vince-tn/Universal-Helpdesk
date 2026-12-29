@@ -96,7 +96,7 @@ class AuthController extends BaseController
             return redirect()->to('/account/password')->with('error', 'Choose a new password to continue.');
         }
 
-        return redirect()->to('/tickets')->with('success', 'Welcome back, ' . $user['name'] . '.');
+        return redirect()->to('/tickets')->with('welcome', trim((string) $user['name']));
     }
 
     public function forgotForm()
