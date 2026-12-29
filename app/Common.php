@@ -468,6 +468,18 @@ if (! function_exists('theme_toggle_script')) {
                     input.form.addEventListener('submit', function () { input.type = 'password'; draw(); });
                 }
             });
+            document.addEventListener('submit', function (e) {
+                var f = e.target;
+                if (e.defaultPrevented || f.hasAttribute('data-no-busy') || (f.getAttribute('method') || '').toLowerCase() !== 'post') { return; }
+                var b = e.submitter || f.querySelector('button[type="submit"], button:not([type])');
+                if (!b || !b.classList.contains('btn')) { return; }
+                b.classList.add('is-busy');
+                b.setAttribute('aria-busy', 'true');
+                setTimeout(function () { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); }, 8000);
+            });
+            window.addEventListener('pageshow', function () {
+                document.querySelectorAll('.is-busy').forEach(function (b) { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); });
+            });
             document.querySelectorAll('[data-hello]').forEach(function (el) {
                 var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 el.addEventListener('animationend', function (e) { if (e.animationName === 'hello') el.remove(); });

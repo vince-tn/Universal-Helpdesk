@@ -164,6 +164,7 @@
 ?>
 
 <div class="reports-page dash">
+<script>(function (d) { if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { d.classList.add('motion'); } })(document.currentScript.parentNode);</script>
 
 <div class="page-header">
     <div>
@@ -455,6 +456,47 @@
             btn.textContent = open ? 'Show fewer' : btn.getAttribute('data-label');
         });
     });
+    var dash = document.querySelector('.dash.motion');
+    if (dash) {
+        var count = function (el) {
+            var m = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(%?)$/);
+            if (!m || parseFloat(m[1]) === 0) { return; }
+            var to = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, suf = m[2], t0 = null;
+            el.classList.add('is-counting');
+            var step = function (t) {
+                if (t0 === null) { t0 = t; }
+                var p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3);
+                el.textContent = (to * e).toFixed(dec) + suf;
+                if (p < 1) { requestAnimationFrame(step); } else { el.textContent = m[1] + suf; }
+            };
+            el.textContent = (0).toFixed(dec) + suf;
+            requestAnimationFrame(step);
+        };
+        dash.querySelectorAll('.dash-line').forEach(function (svg) {
+            var line = svg.querySelector('.stroke');
+            if (line && line.getTotalLength) { svg.style.setProperty('--len', Math.ceil(line.getTotalLength())); }
+            var dots = svg.querySelectorAll('.dot');
+            dots.forEach(function (d, i) { d.style.setProperty('--t', dots.length > 1 ? i / (dots.length - 1) : 0); });
+        });
+        dash.querySelectorAll('.dash-donut').forEach(function (svg) {
+            svg.querySelectorAll('.seg').forEach(function (s) {
+                var c = 2 * Math.PI * parseFloat(s.getAttribute('r'));
+                s.style.setProperty('--d', (-parseFloat(s.getAttribute('stroke-dashoffset') || 0) / c).toFixed(3));
+            });
+        });
+        dash.querySelectorAll('.dash-cols, .dash-hbars, .rank-list').forEach(function (g) {
+            g.querySelectorAll('.dash-col-bar, .dash-hbar-fill, .rank-bar > span').forEach(function (b, i) { b.style.setProperty('--i', i); });
+        });
+        var seen = new IntersectionObserver(function (items) {
+            items.forEach(function (it) {
+                if (!it.isIntersecting) { return; }
+                it.target.classList.add('is-in');
+                it.target.querySelectorAll('.dash-kpi-value, .dash-donut .big, .dash-ring-val').forEach(count);
+                seen.unobserve(it.target);
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.2 });
+        dash.querySelectorAll('.dash-kpis, .dash-card').forEach(function (c) { seen.observe(c); });
+    }
     var custom = document.querySelector('[data-custom]');
     document.querySelectorAll('[data-range]').forEach(function (r) {
         r.addEventListener('change', function () {
