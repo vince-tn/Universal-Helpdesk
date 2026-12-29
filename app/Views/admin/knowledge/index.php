@@ -56,7 +56,7 @@
 <?php endif ?>
 
 <h3 class="section-title"><?= icon('search', 16) ?> Test it</h3>
-<div class="form-card">
+<div class="form-card wide">
     <form action="<?= $base ?>/knowledge" method="get" class="row-form">
         <input type="text" name="try" value="<?= esc($try) ?>" maxlength="500" placeholder="Type a request the way an employee would, e.g. I can't log in to the portal">
         <button type="submit" class="btn btn-sm btn-secondary"><?= icon('search', 15) ?> See what gets sent</button>
@@ -101,7 +101,7 @@
 
 <h3 class="section-title"><?= icon('inbox', 16) ?> Articles</h3>
 
-<div class="form-card">
+<div class="form-card wide">
     <form action="<?= $base ?>/knowledge" method="post">
         <?= csrf_field() ?>
         <div class="dept-grid">
@@ -187,7 +187,7 @@
 
 <h3 class="section-title" id="documents"><?= icon('book', 16) ?> Documents and images</h3>
 
-<div class="form-card kb-upload">
+<div class="form-card wide kb-upload">
     <form action="<?= $base ?>/files" method="post" enctype="multipart/form-data" data-kb-form>
         <?= csrf_field() ?>
         <div class="kb-upload-top">
@@ -323,7 +323,7 @@
 
 <h3 class="section-title"><?= icon('shield', 16) ?> Guardrails</h3>
 
-<div class="form-card">
+<div class="form-card wide">
     <form action="<?= $base ?>/guardrails" method="post" class="row-form">
         <?= csrf_field() ?>
         <select name="kind" required>

@@ -64,7 +64,8 @@
 <?php if ($bookings === []): ?>
     <div class="empty-state">
         <?= spot('rooms') ?>
-        <div>You have no upcoming bookings. <a href="/rooms">Find a free room</a>.</div>
+        <div>You have no upcoming bookings.</div>
+        <div class="empty-actions"><a class="btn btn-sm" href="/rooms"><?= icon('building', 15) ?> Find a free room</a></div>
     </div>
 <?php else: ?>
     <div class="room-list">

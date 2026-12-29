@@ -74,7 +74,8 @@
 
                 <div class="note-strip">
                     <?= icon('mail', 15) ?>
-                    <span>Nothing arrived? Check junk, then confirm the address is spelt right — <a href="/signup">start over</a> if it isn't.</span>
+                    <span>Nothing arrived? Check junk, then confirm the address is spelt right.</span>
+                    <a class="btn-chip note-action" href="/signup"><?= icon('edit', 15) ?> Start over</a>
                 </div>
 
                 <div class="auth-switch">Already verified? <a href="/login">Log in</a></div>

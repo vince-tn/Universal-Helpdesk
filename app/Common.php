@@ -282,7 +282,9 @@ if (! function_exists('room_art')) {
     {
         $name = strtolower((string) ($room['name'] ?? ''));
         $fits = (int) ($room['capacity'] ?? 0);
+        $set  = (string) ($room['layout'] ?? '');
         $kind = match (true) {
+            in_array($set, ['huddle', 'meeting', 'board', 'training', 'booth'], true) => $set,
             str_contains($name, 'train') || str_contains($name, 'class') => 'training',
             str_contains($name, 'board') || str_contains($name, 'conference') => 'board',
             str_contains($name, 'phone') || str_contains($name, 'booth') || str_contains($name, 'focus') || ($fits > 0 && $fits <= 2) => 'booth',

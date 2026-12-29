@@ -30,8 +30,8 @@
 </div>
 
 <h3 class="section-title"><?= icon('plus', 16) ?> Let someone in</h3>
-<div class="form-card">
-    <form action="/admin/access" method="post">
+<div class="form-card wide">
+    <form action="/admin/access" method="post" class="inline-add">
         <?= csrf_field() ?>
         <div class="dept-grid">
             <div class="field">

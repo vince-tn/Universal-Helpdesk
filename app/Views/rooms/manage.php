@@ -19,35 +19,55 @@
 
 <?php include __DIR__ . '/_flash.php' ?>
 
-<div class="form-card room-form room-manage-add">
-    <h2 class="room-h2">Add a room</h2>
-    <form action="/rooms/manage" method="post">
+<details class="room-item room-add" <?= old('name') !== null || $rooms === [] ? 'open' : '' ?>>
+    <summary><span class="room-add-plus"><?= icon('plus', 18) ?></span><span><strong>Add a room</strong><small>Name, size, company and layout</small></span></summary>
+    <form action="/rooms/manage" method="post" class="room-add-form">
         <?= csrf_field() ?>
-        <div class="form-grid">
-            <div class="form-group">
+        <div class="room-edit-grid">
+            <div>
                 <label for="new-name">Name</label>
                 <input type="text" id="new-name" name="name" maxlength="80" required value="<?= esc(old('name', '')) ?>" placeholder="e.g. Huddle Room">
             </div>
-            <div class="form-group">
+            <div>
                 <label for="new-location">Location</label>
                 <input type="text" id="new-location" name="location" maxlength="150" value="<?= esc(old('location', '')) ?>" placeholder="e.g. 3rd floor, east wing">
             </div>
-            <div class="form-group">
-                <label for="new-capacity">Fits how many people</label>
+            <div>
+                <label for="new-capacity">Fits</label>
                 <input type="text" id="new-capacity" name="capacity" inputmode="numeric" pattern="[0-9]*" maxlength="3" required value="<?= esc(old('capacity', '6')) ?>">
             </div>
-            <div class="form-group">
+            <div>
                 <label for="new-equipment">Equipment</label>
                 <input type="text" id="new-equipment" name="equipment" maxlength="255" value="<?= esc(old('equipment', '')) ?>" placeholder="TV, conference phone, whiteboard">
             </div>
-            <div class="form-group span-2 checkbox-row">
+            <div>
+                <label for="co-new">Company</label>
+                <select id="co-new" name="company">
+                    <option value="">Shared by everyone</option>
+                    <?php foreach (companies() as $co): ?>
+                        <option value="<?= esc($co, 'attr') ?>" <?= (string) old('company', '') === $co ? 'selected' : '' ?>><?= esc($co) ?></option>
+                    <?php endforeach ?>
+                </select>
+            </div>
+            <div>
+                <label for="ly-new">Layout icon</label>
+                <select id="ly-new" name="layout">
+                    <option value="">Guess from name and size</option>
+                    <?php foreach (\App\Models\RoomModel::LAYOUTS as $key => $label): ?>
+                        <option value="<?= esc($key, 'attr') ?>" <?= (string) old('layout', '') === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                    <?php endforeach ?>
+                </select>
+            </div>
+        </div>
+        <div class="room-edit-foot">
+            <div class="checkbox-row">
                 <input type="checkbox" id="new-approval" name="needs_approval" value="1" <?= old('needs_approval') ? 'checked' : '' ?>>
                 <label for="new-approval">Bookings need a supervisor to approve them</label>
             </div>
+            <button type="submit" class="btn btn-sm"><?= icon('plus', 15) ?> Add room</button>
         </div>
-        <button type="submit" class="btn btn-sm"><?= icon('plus', 15) ?> Add room</button>
     </form>
-</div>
+</details>
 
 <?php if ($rooms === []): ?>
     <div class="empty-state">
@@ -79,6 +99,24 @@
                     <div>
                         <label for="e-<?= $id ?>">Equipment</label>
                         <input type="text" id="e-<?= $id ?>" name="equipment" maxlength="255" value="<?= esc($r['equipment'] ?? '') ?>">
+                    </div>
+                    <div>
+                        <label for="co-<?= $id ?>">Company</label>
+                        <select id="co-<?= $id ?>" name="company">
+                            <option value="">Shared by everyone</option>
+                            <?php foreach (companies() as $co): ?>
+                                <option value="<?= esc($co, 'attr') ?>" <?= (string) ($r['company'] ?? '') === $co ? 'selected' : '' ?>><?= esc($co) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ly-<?= $id ?>">Layout icon</label>
+                        <select id="ly-<?= $id ?>" name="layout">
+                            <option value="">Guess from name and size</option>
+                            <?php foreach (\App\Models\RoomModel::LAYOUTS as $key => $label): ?>
+                                <option value="<?= esc($key, 'attr') ?>" <?= (string) ($r['layout'] ?? '') === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                            <?php endforeach ?>
+                        </select>
                     </div>
                 </div>
                 <div class="room-edit-foot">

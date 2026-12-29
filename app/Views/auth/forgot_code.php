@@ -53,7 +53,8 @@
 
                 <div class="note-strip">
                     <?= icon('mail', 15) ?>
-                    <span>Nothing arrived? Check junk, or <a href="/forgot">try a different email</a>.</span>
+                    <span>Nothing arrived? Check junk, or use a different email.</span>
+                    <a class="btn-chip note-action" href="/forgot"><?= icon('mail', 15) ?> Different email</a>
                 </div>
 
                 <div class="auth-switch">Remembered it? <a href="/login">Log in</a></div>

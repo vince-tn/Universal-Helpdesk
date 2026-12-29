@@ -56,9 +56,12 @@ class RoomController extends BaseController
     {
         self::sweep();
 
-        $day   = RoomTime::day($this->request->getGet('date'));
-        $rooms = $this->rooms->active();
-        $from  = $day->format('Y-m-d') . ' ' . RoomTime::DAY_START . ':00';
+        $day     = RoomTime::day($this->request->getGet('date'));
+        $all     = $this->rooms->active();
+        $company = trim((string) $this->request->getGet('company'));
+        $company = in_array($company, \App\Models\RoomModel::companiesIn($all), true) ? $company : '';
+        $rooms   = \App\Models\RoomModel::forCompany($all, $company);
+        $from    = $day->format('Y-m-d') . ' ' . RoomTime::DAY_START . ':00';
         $to    = $day->format('Y-m-d') . ' ' . RoomTime::DAY_END . ':00';
 
         $byRoom = [];
@@ -76,10 +79,12 @@ class RoomController extends BaseController
         }
 
         return view('rooms/day', $this->common([
-            'view'    => 'day',
-            'day'     => $day,
-            'rooms'   => $rooms,
-            'columns' => $columns,
+            'view'      => 'day',
+            'day'       => $day,
+            'rooms'     => $rooms,
+            'columns'   => $columns,
+            'company'   => $company,
+            'companies' => \App\Models\RoomModel::companiesIn($all),
         ]));
     }
 
@@ -607,6 +612,8 @@ class RoomController extends BaseController
         $location  = trim((string) $this->request->getPost('location'));
         $capacity  = (int) $this->request->getPost('capacity');
         $equipment = implode(', ', \App\Models\RoomModel::equipmentList((string) $this->request->getPost('equipment')));
+        $company   = trim((string) $this->request->getPost('company'));
+        $layout    = trim((string) $this->request->getPost('layout'));
 
         if ($name === '' || mb_strlen($name) > 80) {
             return 'Enter a room name of 1 to 80 characters.';
@@ -632,6 +639,8 @@ class RoomController extends BaseController
             'capacity'       => $capacity,
             'equipment'      => $equipment === '' ? null : $equipment,
             'needs_approval' => $this->request->getPost('needs_approval') ? 1 : 0,
+            'company'        => in_array($company, companies(), true) ? $company : null,
+            'layout'         => array_key_exists($layout, \App\Models\RoomModel::LAYOUTS) ? $layout : null,
         ];
     }
 

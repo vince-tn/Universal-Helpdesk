@@ -38,7 +38,10 @@
 <?php if ($room === null): ?>
     <div class="empty-state">
         <?= spot('rooms') ?>
-        <div>No rooms have been set up yet.<?= $isSuper ? ' <a href="/rooms/manage">Add the first room</a>.' : ' Ask a super admin to add some.' ?></div>
+        <div>No rooms have been set up yet.<?= $isSuper ? '' : ' Ask a super admin to add some.' ?></div>
+        <?php if ($isSuper): ?>
+            <div class="empty-actions"><a class="btn btn-sm" href="/rooms/manage"><?= icon('plus', 15) ?> Add the first room</a></div>
+        <?php endif ?>
     </div>
 <?php else: ?>
     <div class="room-toolbar">
@@ -51,7 +54,7 @@
             <label for="week-room" class="sr-only">Room</label>
             <select id="week-room" name="room" onchange="this.form.submit()">
                 <?php foreach ($rooms as $r): ?>
-                    <option value="<?= (int) $r['id'] ?>" <?= (int) $r['id'] === (int) $room['id'] ? 'selected' : '' ?>><?= esc($r['name']) ?></option>
+                    <option value="<?= (int) $r['id'] ?>" <?= (int) $r['id'] === (int) $room['id'] ? 'selected' : '' ?>><?= esc($r['name']) ?><?= ! empty($r['company']) ? ' (' . esc($r['company']) . ')' : '' ?></option>
                 <?php endforeach ?>
             </select>
             <label for="week-date" class="sr-only">Week of</label>
@@ -61,14 +64,16 @@
     </div>
 
     <?php $gear = RoomModel::equipmentList($room['equipment'] ?? ''); ?>
-    <div class="note-strip">
-        <?= icon('building', 15) ?>
-        <span>
-            <strong><?= esc($room['name']) ?></strong><?= ! empty($room['location']) ? ', ' . esc($room['location']) : '' ?>.
-            Fits <?= (int) $room['capacity'] ?><?= $gear !== [] ? '. Has ' . esc(implode(', ', $gear)) : '' ?>.
-            <?= (int) $room['needs_approval'] === 1 ? 'Bookings here need a supervisor to approve them.' : '' ?>
-            <a href="/tickets/new?room=<?= (int) $room['id'] ?>">Report a room issue</a>
-        </span>
+    <div class="room-info">
+        <?= room_art($room, 34) ?>
+        <div class="room-info-text">
+            <strong><?= esc($room['name']) ?></strong>
+            <span><?= ! empty($room['company']) ? esc($room['company']) . ' · ' : '' ?><?= ! empty($room['location']) ? esc($room['location']) . ' · ' : '' ?>Fits <?= (int) $room['capacity'] ?><?= $gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '' ?></span>
+        </div>
+        <?php if ((int) $room['needs_approval'] === 1): ?>
+            <span class="rg-room-tag" title="Bookings here need a supervisor to approve them">Needs approval</span>
+        <?php endif ?>
+        <a class="btn-chip room-info-report" href="/tickets/new?room=<?= (int) $room['id'] ?>"><?= icon('flag', 15) ?> Report a room issue</a>
     </div>
 
     <?php include __DIR__ . '/_grid.php' ?>

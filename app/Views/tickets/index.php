@@ -193,7 +193,8 @@
     <?php if (empty($tickets)): ?>
         <div class="empty-state">
             <?= spot('inbox') ?>
-            <div>No tickets match right now. <a href="/tickets/new">Submit a new one</a>.</div>
+            <div>No tickets match right now.</div>
+            <div class="empty-actions"><a class="btn btn-sm" href="/tickets/new"><?= icon('plus', 15) ?> New ticket</a></div>
         </div>
     <?php else: ?>
         <table class="ticket-table">
