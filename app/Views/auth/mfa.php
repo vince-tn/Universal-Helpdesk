@@ -14,9 +14,8 @@
         <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
-            <div class="auth-brand"><?= brand_lockup(34) ?></div>
-
             <div class="auth-card">
+                <?= auth_brand() ?>
                 <h1>Two-step sign-in</h1>
                 <div class="subtitle">Enter the 6-digit code from your authenticator app.</div>
 

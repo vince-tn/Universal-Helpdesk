@@ -9,11 +9,11 @@ class Brand extends BaseConfig
 {
     public string $key = 'chikiting';
 
-    public string $name = 'Tenku Service Desk';
+    public string $name = 'UnTick Service Desk';
 
-    public string $short = 'Tenku';
+    public string $short = 'UnTick';
 
-    public string $tagline = 'Support & Ticketing';
+    public string $tagline = 'Service Desk';
 
     public string $company = '';
 
@@ -29,9 +29,9 @@ class Brand extends BaseConfig
 
     private const BRANDS = [
         'chikiting' => [
-            'name'    => 'Tenku Service Desk',
-            'short'   => 'Tenku',
-            'tagline' => 'Support & Ticketing',
+            'name'    => 'UnTick Service Desk',
+            'short'   => 'UnTick',
+            'tagline' => 'Service Desk',
             'company' => '',
         ],
         'kinect' => [

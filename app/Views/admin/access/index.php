@@ -55,7 +55,7 @@
 
 <?php if ($entries === []): ?>
     <div class="empty-state">
-        <?= icon('users', 40) ?>
+        <?= spot('people') ?>
         <div>Nobody extra yet - only the company domains can sign up.</div>
     </div>
 <?php else: ?>
@@ -82,7 +82,7 @@
                             <form action="/admin/access/<?= (int) $entry['id'] ?>/delete" method="post"
                                   onsubmit="return confirm('Stop new sign-ups from <?= esc(($isDomain ? '@' : '') . $entry['value'], 'js') ?>? Existing accounts are not affected.');">
                                 <?= csrf_field() ?>
-                                <button type="submit" class="btn-link is-danger">Remove</button>
+                                <button type="submit" class="btn-chip is-danger"><?= icon('trash', 15) ?> Remove</button>
                             </form>
                         </td>
                     </tr>

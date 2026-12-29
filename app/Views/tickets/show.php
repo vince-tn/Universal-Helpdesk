@@ -109,7 +109,7 @@
             <?php endif ?>
             <form action="/tickets/<?= esc($tid) ?>/not-duplicate" method="post">
                 <?= csrf_field() ?>
-                <button type="submit" class="btn-link">Not a duplicate</button>
+                <button type="submit" class="btn-chip"><?= icon('x', 15) ?> Not a duplicate</button>
             </form>
         </span>
     </div>

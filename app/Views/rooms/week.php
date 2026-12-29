@@ -35,7 +35,7 @@
 
 <?php if ($room === null): ?>
     <div class="empty-state">
-        <?= icon('building', 40) ?>
+        <?= spot('rooms') ?>
         <div>No rooms have been set up yet.<?= $isSuper ? ' <a href="/rooms/manage">Add the first room</a>.' : ' Ask a super admin to add some.' ?></div>
     </div>
 <?php else: ?>

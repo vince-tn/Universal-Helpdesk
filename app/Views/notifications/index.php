@@ -11,7 +11,7 @@
 
 <?php if (empty($notifications)): ?>
     <div class="empty-state">
-        <?= icon('inbox', 40) ?>
+        <?= spot('inbox') ?>
         <div>Nothing yet. When somebody types <strong>@<?= esc(explode(' ', current_user()['name'])[0]) ?></strong> on a ticket, it lands here.</div>
     </div>
 <?php else: ?>

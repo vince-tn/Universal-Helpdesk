@@ -14,11 +14,9 @@
         <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
-            <div class="auth-brand"><?= brand_lockup(34) ?></div>
-
             <div class="auth-card">
-                <h1>Welcome back</h1>
-                <div class="subtitle">Log in with your work email.</div>
+                <?= auth_brand() ?>
+                <h1 class="sr-only">Log in</h1>
 
                 <?php if (session()->getFlashdata('error')): ?>
                     <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>

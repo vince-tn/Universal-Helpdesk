@@ -42,7 +42,7 @@
 
 <?php if (empty($departments)): ?>
     <div class="empty-state">
-        <?= icon('department', 40) ?>
+        <?= spot('org') ?>
         <div><?= $isSuper ? 'No departments yet. Add one above.' : 'No departments are assigned to you yet. Ask a super admin.' ?></div>
     </div>
 <?php endif ?>

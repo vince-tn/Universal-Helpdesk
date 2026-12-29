@@ -49,7 +49,7 @@
                         <form action="/rooms/bookings/<?= (int) $a['id'] ?>/reject" method="post" onsubmit="return confirm('Decline this room request?');">
                             <?= csrf_field() ?>
                             <input type="hidden" name="return_to" value="/rooms/mine">
-                            <button type="submit" class="btn-link is-danger">Decline</button>
+                            <button type="submit" class="btn-chip is-danger"><?= icon('x', 15) ?> Decline</button>
                         </form>
                     </div>
                 </div>
@@ -61,7 +61,7 @@
 
 <?php if ($bookings === []): ?>
     <div class="empty-state">
-        <?= icon('building', 40) ?>
+        <?= spot('rooms') ?>
         <div>You have no upcoming bookings. <a href="/rooms">Find a free room</a>.</div>
     </div>
 <?php else: ?>
@@ -104,18 +104,18 @@
                         <form action="/rooms/bookings/<?= (int) $b['id'] ?>/cancel" method="post" onsubmit="return confirm('Cancel this booking?');">
                             <?= csrf_field() ?>
                             <input type="hidden" name="return_to" value="/rooms/mine">
-                            <button type="submit" class="btn-link is-danger">Cancel</button>
+                            <button type="submit" class="btn-chip is-danger"><?= icon('x', 15) ?> Cancel</button>
                         </form>
                         <?php if (! empty($b['recurrence_group'])): ?>
                             <form action="/rooms/bookings/<?= (int) $b['id'] ?>/cancel" method="post" onsubmit="return confirm('Cancel this and every later week in the series?');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="series" value="1">
                                 <input type="hidden" name="return_to" value="/rooms/mine">
-                                <button type="submit" class="btn-link is-danger">Cancel this and later weeks</button>
+                                <button type="submit" class="btn-chip is-danger"><?= icon('calendar', 15) ?> Cancel this and later weeks</button>
                             </form>
                         <?php endif ?>
                     <?php endif ?>
-                    <a class="btn-link" href="/tickets/new?room=<?= (int) $b['room_id'] ?>">Report a room issue</a>
+                    <a class="btn-chip" href="/tickets/new?room=<?= (int) $b['room_id'] ?>"><?= icon('flag', 15) ?> Report a room issue</a>
                 </div>
             </div>
         <?php endforeach ?>

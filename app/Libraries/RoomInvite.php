@@ -14,7 +14,7 @@ class RoomInvite
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Tenku Service Desk//Room Bookings//EN',
+            'PRODID:-//UnTick Service Desk//Room Bookings//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
         ];

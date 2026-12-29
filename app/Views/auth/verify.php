@@ -14,9 +14,8 @@
         <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
-            <div class="auth-brand"><?= brand_lockup(34) ?></div>
-
             <div class="auth-card">
+                <?= auth_brand() ?>
                 <div class="step-rail" aria-label="Step 2 of 2">
                     <span class="step is-done"><b><?= icon('check', 11) ?></b> Your details</span>
                     <span class="step-rule is-done"></span>

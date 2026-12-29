@@ -14,9 +14,8 @@
         <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
-            <div class="auth-brand"><?= brand_lockup(34) ?></div>
-
             <div class="auth-card">
+                <?= auth_brand() ?>
                 <h1>Forgot your password?</h1>
                 <div class="subtitle">Enter your email and we will send you a code to reset it.</div>
 

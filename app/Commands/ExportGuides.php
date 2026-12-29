@@ -19,7 +19,7 @@ class ExportGuides extends BaseCommand
     ];
 
     private const README = <<<'TEXT'
-    # Tenku Service Desk guides
+    # UnTick Service Desk guides
 
     Every file here is written out of the helpdesk database by
     `php spark helpdesk:export-guides`. It is a read-only copy for browsing.

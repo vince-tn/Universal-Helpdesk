@@ -49,7 +49,7 @@
 
 <?php if ($rooms === []): ?>
     <div class="empty-state">
-        <?= icon('building', 40) ?>
+        <?= spot('rooms') ?>
         <div>No rooms yet. Add the first one above.</div>
     </div>
 <?php endif ?>
@@ -58,6 +58,7 @@
     <?php foreach ($rooms as $r): ?>
         <?php $id = (int) $r['id']; $on = (int) $r['is_active'] === 1; ?>
         <section class="room-item room-edit <?= $on ? '' : 'is-off' ?>">
+            <?= room_art($r, 44) ?>
             <form action="/rooms/manage/<?= $id ?>" method="post" class="room-edit-form">
                 <?= csrf_field() ?>
                 <div class="room-edit-grid">
@@ -91,9 +92,9 @@
                 <form action="/rooms/manage/<?= $id ?>/toggle" method="post"
                       <?= $on ? 'onsubmit="return confirm(\'Hide ' . esc($r['name'], 'js') . ' from booking? Existing bookings stay.\');"' : '' ?>>
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn-link <?= $on ? 'is-danger' : '' ?>"><?= $on ? 'Deactivate' : 'Make bookable again' ?></button>
+                    <button type="submit" class="btn-chip <?= $on ? 'is-danger' : '' ?>"><?= $on ? icon('power', 15) . ' Deactivate' : icon('refresh', 15) . ' Make bookable again' ?></button>
                 </form>
-                <a class="btn-link" href="/rooms/week?room=<?= $id ?>">See this week</a>
+                <a class="btn-chip" href="/rooms/week?room=<?= $id ?>"><?= icon('calendar', 15) ?> See this week</a>
             </div>
         </section>
     <?php endforeach ?>

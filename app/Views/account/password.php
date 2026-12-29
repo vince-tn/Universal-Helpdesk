@@ -21,7 +21,7 @@
     <?php if ($forced): ?>
         <form action="/logout" method="post" class="password-logout">
             <?= csrf_field() ?>
-            <button type="submit" class="btn-link">Log out instead</button>
+            <button type="submit" class="btn-chip"><?= icon('logout', 15) ?> Log out instead</button>
         </form>
     <?php endif ?>
 </div>

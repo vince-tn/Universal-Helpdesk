@@ -176,22 +176,18 @@ if (! function_exists('brand_mark')) {
     function brand_mark(int $size = 32): string
     {
         return '<svg class="brand-mark" width="' . $size . '" height="' . $size . '" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-            . chick_ticket_paths('var(--mark-ticket, #2f6fe0)', 'var(--mark-eye, #14213d)')
+            . untick_mark_paths('var(--mark-ticket, #2f6fe0)', 'var(--mark-chip, #ffc24b)')
             . '</svg>';
     }
 }
 
-if (! function_exists('chick_ticket_paths')) {
+if (! function_exists('untick_mark_paths')) {
 
-    function chick_ticket_paths(string $ticket, string $eye): string
+    function untick_mark_paths(string $ticket, string $chip): string
     {
-        return '<path d="M5 7H27A3 3 0 0 1 30 10V13A3 3 0 0 0 30 19V22A3 3 0 0 1 27 25H5A3 3 0 0 1 2 22V19A3 3 0 0 0 2 13V10A3 3 0 0 1 5 7Z" fill="' . $ticket . '"/>'
-            . '<path d="M23 9.6V22.4" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1.6 2" stroke-linecap="round" opacity="0.6"/>'
-            . '<path d="M12.2 10.9C11.7 9.3 12.7 8.3 14.1 8.7" stroke="#ffc93c" stroke-width="1.7" stroke-linecap="round"/>'
-            . '<circle cx="12.6" cy="16.6" r="6" fill="#ffc93c"/>'
-            . '<path d="M8.7 17.7C10.2 19.8 12.3 19.9 13.4 18.6" stroke="#e8a400" stroke-width="1.3" stroke-linecap="round"/>'
-            . '<circle cx="14.4" cy="15.2" r="1.1" fill="' . $eye . '"/>'
-            . '<path d="M18.1 15.9L21.2 17.1L18.1 18.3Z" fill="#ff8a34"/>';
+        return '<path fill-rule="evenodd" clip-rule="evenodd" d="M4 5H23A3 3 0 0 1 26 8V10.4A2.6 2.6 0 0 0 26 15.6V18A3 3 0 0 1 23 21H4A3 3 0 0 1 1 18V15.6A2.6 2.6 0 0 0 1 10.4V8A3 3 0 0 1 4 5ZM9.56 11.54L12 13.98L17.94 8.04L20.06 10.16L12 18.22L7.44 13.66Z" fill="' . $ticket . '"/>'
+            . '<path d="M21.2 7.6V18.4" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="1.2 1.9" stroke-linecap="round" opacity="0.55"/>'
+            . '<path d="M-3.94 -1.06L-1.5 1.38L4.44 -4.56L6.56 -2.44L-1.5 5.62L-6.06 1.06Z" transform="translate(24.6 24.4) rotate(22) scale(0.62)" fill="' . $chip . '"/>';
     }
 }
 
@@ -230,6 +226,102 @@ if (! function_exists('brand')) {
     }
 }
 
+if (! function_exists('spot')) {
+
+    function spot(string $name): string
+    {
+        $art = [
+            'inbox' => '<path d="M22 58l12-30h52l12 30v20a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6z" class="sp-fill"/><path d="M22 58h22l5 9h22l5-9h22" class="sp-line"/><path d="M34 28h52" class="sp-line"/><path d="M84 6l-22 8 9 3 3 9z" class="sp-accent"/><path d="M71 17l-10 13" class="sp-dash"/>',
+            'rooms' => '<rect x="34" y="34" width="52" height="26" rx="13" class="sp-fill"/><rect x="34" y="34" width="52" height="26" rx="13" class="sp-line"/><rect x="40" y="18" width="12" height="10" rx="3" class="sp-accent"/><rect x="68" y="18" width="12" height="10" rx="3" class="sp-soft"/><rect x="40" y="66" width="12" height="10" rx="3" class="sp-soft"/><rect x="68" y="66" width="12" height="10" rx="3" class="sp-soft"/><rect x="18" y="42" width="10" height="10" rx="3" class="sp-soft"/><rect x="92" y="42" width="10" height="10" rx="3" class="sp-soft"/><path d="M50 47h20" class="sp-line"/>',
+            'done' => '<path d="M4 5H23A3 3 0 0 1 26 8V10.4A2.6 2.6 0 0 0 26 15.6V18A3 3 0 0 1 23 21H4A3 3 0 0 1 1 18V15.6A2.6 2.6 0 0 0 1 10.4V8A3 3 0 0 1 4 5Z" transform="translate(24 14) scale(2.6)" class="sp-fill"/><path d="M9.56 11.54L12 13.98L17.94 8.04L20.06 10.16L12 18.22L7.44 13.66Z" transform="translate(24 14) scale(2.6)" class="sp-cut"/><path d="M-3.94 -1.06L-1.5 1.38L4.44 -4.56L6.56 -2.44L-1.5 5.62L-6.06 1.06Z" transform="translate(100 74) rotate(26) scale(1.3)" class="sp-accent"/><path d="M14 22l3 3M17 22l-3 3M104 14l2 2M106 14l-2 2" class="sp-line"/>',
+            'book' => '<path d="M60 26c-10-7-24-8-36-5v52c12-3 26-2 36 5 10-7 24-8 36-5V21c-12-3-26-2-36 5z" class="sp-fill"/><path d="M60 26c-10-7-24-8-36-5v52c12-3 26-2 36 5 10-7 24-8 36-5V21c-12-3-26-2-36 5zM60 26v52" class="sp-line"/><path d="M76 20v22l5-4 5 4V19" class="sp-accent"/><path d="M32 36h18M32 45h18M32 54h12M68 54h18M68 63h14" class="sp-soft-line"/>',
+            'people' => '<circle cx="46" cy="36" r="12" class="sp-fill"/><path d="M24 78c0-14 10-22 22-22s22 8 22 22" class="sp-fill"/><circle cx="46" cy="36" r="12" class="sp-line"/><path d="M24 78c0-14 10-22 22-22s22 8 22 22" class="sp-line"/><circle cx="76" cy="40" r="9" class="sp-soft"/><path d="M64 78c1-11 6-17 14-18" class="sp-soft-line"/><circle cx="90" cy="66" r="11" class="sp-accent"/><path d="M90 61v10M85 66h10" class="sp-on-accent"/>',
+            'history' => '<circle cx="60" cy="48" r="30" class="sp-fill"/><path d="M34 34a30 30 0 1 1-4 18" class="sp-line"/><path d="M28 24v12h12" class="sp-line"/><path d="M60 32v16l11 7" class="sp-accent-line"/>',
+            'org' => '<rect x="22" y="40" width="22" height="40" rx="3" class="sp-soft"/><rect x="48" y="20" width="26" height="60" rx="3" class="sp-fill"/><rect x="48" y="20" width="26" height="60" rx="3" class="sp-line"/><rect x="78" y="48" width="20" height="32" rx="3" class="sp-soft"/><path d="M55 30h4M63 30h4M55 40h4M63 40h4M55 50h4M63 50h4" class="sp-line"/><rect x="56" y="64" width="10" height="16" rx="2" class="sp-accent"/>',
+        ];
+
+        return '<svg class="spot" width="120" height="96" viewBox="0 0 120 96" fill="none" aria-hidden="true">' . ($art[$name] ?? $art['inbox']) . '</svg>';
+    }
+}
+
+if (! function_exists('person_chip')) {
+
+    function person_chip(?string $name): string
+    {
+        $name = trim((string) $name);
+
+        if ($name === '') {
+            return '<span class="cell-muted">—</span>';
+        }
+
+        $parts    = preg_split('/\s+/', $name) ?: [$name];
+        $initials = strtoupper(mb_substr($parts[0], 0, 1) . (count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : ''));
+        $hue      = crc32(strtolower($name)) % 360;
+
+        return '<span class="person"><i class="person-dot" style="--h:' . $hue . '" aria-hidden="true">' . esc($initials) . '</i><span>' . esc($name) . '</span></span>';
+    }
+}
+
+if (! function_exists('dept_icon')) {
+
+    function dept_icon(?string $dept, int $size = 14): string
+    {
+        $d = strtolower((string) $dept);
+
+        return icon(match (true) {
+            preg_match('/\bit\b/', $d) === 1 || str_contains($d, 'tech') || str_contains($d, 'system') => 'cpu',
+            preg_match('/\bhr\b/', $d) === 1 || str_contains($d, 'human') || str_contains($d, 'people') => 'users',
+            str_contains($d, 'facilit') || str_contains($d, 'admin') || str_contains($d, 'office') => 'building',
+            str_contains($d, 'financ') || str_contains($d, 'account') || str_contains($d, 'payroll') => 'trend',
+            default => 'department',
+        }, $size);
+    }
+}
+
+if (! function_exists('room_art')) {
+
+    function room_art(array $room, int $size = 44): string
+    {
+        $name = strtolower((string) ($room['name'] ?? ''));
+        $fits = (int) ($room['capacity'] ?? 0);
+        $kind = match (true) {
+            str_contains($name, 'train') || str_contains($name, 'class') => 'training',
+            str_contains($name, 'board') || str_contains($name, 'conference') => 'board',
+            str_contains($name, 'phone') || str_contains($name, 'booth') || str_contains($name, 'focus') || ($fits > 0 && $fits <= 2) => 'booth',
+            str_contains($name, 'huddle') || ($fits > 0 && $fits <= 5) => 'huddle',
+            $fits >= 12 => 'training',
+            default => 'meeting',
+        };
+        $art = [
+            'huddle'   => '<circle cx="24" cy="24" r="9" class="ra-table"/><circle cx="24" cy="9" r="3.6" class="ra-seat"/><circle cx="37" cy="31" r="3.6" class="ra-seat"/><circle cx="11" cy="31" r="3.6" class="ra-seat"/>',
+            'meeting'  => '<rect x="12" y="15" width="24" height="18" rx="3" class="ra-table"/><rect x="15" y="7" width="7" height="5" rx="1.5" class="ra-seat"/><rect x="26" y="7" width="7" height="5" rx="1.5" class="ra-seat"/><rect x="15" y="36" width="7" height="5" rx="1.5" class="ra-seat"/><rect x="26" y="36" width="7" height="5" rx="1.5" class="ra-seat"/>',
+            'board'    => '<rect x="6" y="18" width="36" height="12" rx="6" class="ra-table"/><rect x="9" y="10" width="6" height="5" rx="1.5" class="ra-seat"/><rect x="21" y="10" width="6" height="5" rx="1.5" class="ra-seat"/><rect x="33" y="10" width="6" height="5" rx="1.5" class="ra-seat"/><rect x="9" y="33" width="6" height="5" rx="1.5" class="ra-seat"/><rect x="21" y="33" width="6" height="5" rx="1.5" class="ra-seat"/><rect x="33" y="33" width="6" height="5" rx="1.5" class="ra-seat"/>',
+            'training' => '<rect x="10" y="5" width="28" height="5" rx="1.5" class="ra-screen"/><rect x="8" y="16" width="14" height="5" rx="1.5" class="ra-table"/><rect x="26" y="16" width="14" height="5" rx="1.5" class="ra-table"/><rect x="8" y="26" width="14" height="5" rx="1.5" class="ra-table"/><rect x="26" y="26" width="14" height="5" rx="1.5" class="ra-table"/><rect x="8" y="36" width="14" height="5" rx="1.5" class="ra-table"/><rect x="26" y="36" width="14" height="5" rx="1.5" class="ra-table"/>',
+            'booth'    => '<rect x="10" y="6" width="28" height="36" rx="4" class="ra-room"/><rect x="16" y="12" width="16" height="9" rx="2" class="ra-table"/><circle cx="24" cy="31" r="4.5" class="ra-seat"/>',
+        ];
+
+        return '<svg class="room-art is-' . $kind . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 48 48" fill="none" aria-hidden="true">' . $art[$kind] . '</svg>';
+    }
+}
+
+if (! function_exists('auth_brand')) {
+
+    function auth_brand(): string
+    {
+        $b = brand();
+
+        if ($b->logo !== '') {
+            return '<div class="auth-brand">' . brand_lockup(34) . '</div>';
+        }
+
+        $rest = trim((string) preg_replace('/^' . preg_quote($b->short, '/') . '/i', '', $b->name));
+
+        return '<div class="auth-brand auth-wordmark">' . brand_mark(42)
+            . '<span class="auth-word"><b>' . esc($b->short) . '</b>'
+            . ($rest !== '' ? '<small>' . esc($rest) . '</small>' : '') . '</span></div>';
+    }
+}
+
 if (! function_exists('brand_name')) {
     function brand_name(): string
     {
@@ -244,7 +336,7 @@ if (! function_exists('brand_lockup')) {
         $b = brand();
 
         if ($b->logo === '') {
-            return brand_mark($size) . '<span class="brand-text">' . esc($b->name) . '</span>';
+            return brand_mark($size) . '<span class="brand-text">' . esc($b->short) . '</span>';
         }
 
         $src = esc(asset($b->logo), 'attr');
@@ -425,6 +517,10 @@ if (! function_exists('icon')) {
             'building' => '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M8 16h2M14 16h2"/>',
             'shield' => '<path d="M12 3.5l7 3v5.2c0 4.6-3 7.9-7 9-4-1.1-7-4.4-7-9V6.5l7-3z"/><path d="M9 12l2 2 4-4.2"/>',
             'check' => '<path d="M4.5 12.5l5 5 10-11"/>',
+            'calendar' => '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/>',
+            'x' => '<path d="M6 6l12 12M18 6L6 18"/>',
+            'refresh' => '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',
+            'history' => '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/>',
             'edit' => '<path d="M4 20l.9-3.6L16.4 5 19 7.6 7.5 19.1 4 20z"/>',
             'download' => '<path d="M12 3.5v11.4"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 18.5h15"/>',
             'trend' => '<path d="M3.5 16l5-5.5 4 3.5 6.5-7.5"/><path d="M14.5 6.5h4.5v4.5"/>',

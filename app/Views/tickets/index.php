@@ -192,7 +192,7 @@
 <div class="card">
     <?php if (empty($tickets)): ?>
         <div class="empty-state">
-            <?= icon('inbox', 40) ?>
+            <?= spot('inbox') ?>
             <div>No tickets match right now. <a href="/tickets/new">Submit a new one</a>.</div>
         </div>
     <?php else: ?>
@@ -214,13 +214,13 @@
                 <?php foreach ($tickets as $t): $f = $t['fields']; $m = $t['meta']; ?>
                     <tr class="ticket-row" onclick="window.location='/tickets/<?= esc($t['id'] ?? '') ?>'">
                         <td><?php if ($showBulk && ! empty($t['can_manage'])): ?><label class="bulk-pick" onclick="event.stopPropagation()"><input type="checkbox" name="ids[]" value="<?= esc($t['id'] ?? '') ?>" form="bulk-form" data-bulk-pick aria-label="Select ticket #<?= esc($t['id'] ?? '') ?>"></label><?php endif ?><a class="ticket-title" href="/tickets/<?= esc($t['id'] ?? '') ?>"><?= esc($f['Request Title'] ?? $f['Title'] ?? 'Untitled') ?></a></td>
-                        <td><?= $t['department'] ? '<span class="badge-outline">' . esc($t['department']) . '</span>' : '<span class="cell-muted">—</span>' ?></td>
+                        <td><?= $t['department'] ? '<span class="badge-outline badge-dept">' . dept_icon($t['department'], 13) . esc($t['department']) . '</span>' : '<span class="cell-muted">—</span>' ?></td>
                         <td class="cell-muted col-optional"><?= esc($f['Category'] ?? '') ?></td>
-                        <td class="cell-muted col-optional"><?= esc($f['Requester'] ?? '') ?></td>
+                        <td class="cell-muted col-optional"><?= person_chip($f['Requester'] ?? '') ?></td>
                         <td><span class="pill <?= priorityPillClass($m['priority']) ?>"><span class="dot"></span><?= esc($m['priority']) ?></span></td>
                         <td><span class="pill <?= statusPillClass($f['Status'] ?? 'New') ?>"><?= esc($f['Status'] ?? 'New') ?></span></td>
                         <td><span class="sla-chip sla-<?= esc(str_replace('_', '-', $m['sla'] ?? 'none')) ?>" title="<?= esc(format_when($m['due_at'] ?? null)) ?>"><?= esc(\App\Libraries\Sla::label($m['sla'] ?? 'none')) ?></span></td>
-                        <td class="cell-muted"><?= $m['assigned_name'] ? esc($m['assigned_name']) : '—' ?></td>
+                        <td class="cell-muted"><?= person_chip($m['assigned_name'] ?? '') ?></td>
                         <td class="cell-muted"><?= esc(date('j M, g:i A', strtotime($f['CreatedAt'] ?? 'now'))) ?></td>
                     </tr>
                 <?php endforeach ?>

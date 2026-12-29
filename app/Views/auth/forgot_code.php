@@ -14,9 +14,8 @@
         <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
-            <div class="auth-brand"><?= brand_lockup(34) ?></div>
-
             <div class="auth-card">
+                <?= auth_brand() ?>
                 <h1>Check your inbox</h1>
                 <div class="subtitle">
                     If <strong><?= esc($email) ?></strong> has an account, a <?= (int) $codeLength ?>-digit code is on its way.

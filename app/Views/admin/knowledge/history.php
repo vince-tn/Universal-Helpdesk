@@ -21,7 +21,7 @@
 
 <?php if ($citations === []): ?>
     <div class="empty-state">
-        <?= icon('ticket', 40) ?>
+        <?= spot('inbox') ?>
         <div>The assistant has not quoted this article on any ticket yet.</div>
     </div>
 <?php else: ?>
@@ -46,7 +46,7 @@
 
 <?php if ($revisions === []): ?>
     <div class="empty-state">
-        <?= icon('clock', 40) ?>
+        <?= spot('history') ?>
         <div>No history recorded for this article.</div>
     </div>
 <?php endif ?>

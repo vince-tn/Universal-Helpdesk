@@ -18,7 +18,7 @@
 
 <?php if ($pending === []): ?>
     <div class="empty-state">
-        <?= icon('check', 40) ?>
+        <?= spot('done') ?>
         <div>Nothing waiting for review.</div>
     </div>
 <?php endif ?>
@@ -37,7 +37,7 @@
             <?= csrf_field() ?>
             <button type="submit" name="action" value="approve" class="btn btn-sm"><?= icon('check', 15) ?> Approve</button>
             <button type="submit" name="action" value="article" class="btn btn-sm btn-secondary"><?= icon('plus', 15) ?> Approve and save as article</button>
-            <button type="submit" name="action" value="reject" class="btn-link is-danger" onclick="return confirm('Reject this answer? The assistant will not reuse it.')">Reject</button>
+            <button type="submit" name="action" value="reject" class="btn-chip is-danger" onclick="return confirm('Reject this answer? The assistant will not reuse it.')"><?= icon('x', 15) ?> Reject</button>
         </form>
     </section>
 <?php endforeach ?>

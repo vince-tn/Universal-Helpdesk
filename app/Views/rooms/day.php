@@ -16,12 +16,12 @@
         $r     = $col['room'];
         $gear  = RoomModel::equipmentList($r['equipment'] ?? '');
         $html  = '<div class="rg-room">';
-        $html .= '<span class="rg-room-name">' . esc($r['name']) . '</span>';
+        $html .= room_art($r, 30) . '<span class="rg-room-name">' . esc($r['name']) . '</span>';
         $html .= '<span class="rg-room-meta">Fits ' . (int) $r['capacity'] . ($gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '') . '</span>';
         if ((int) $r['needs_approval'] === 1) {
             $html .= '<span class="rg-room-tag">Needs approval</span>';
         }
-        $html .= '<a class="rg-room-issue" href="/tickets/new?room=' . (int) $r['id'] . '">Report a room issue</a>';
+        $html .= '<a class="rg-room-issue" href="/tickets/new?room=' . (int) $r['id'] . '">' . icon('flag', 13) . ' Report an issue</a>';
         $html .= '</div>';
         $headers[] = $html;
     }
@@ -44,7 +44,7 @@
         <strong class="room-day-label"><?= esc(RoomTime::weekday($day)) ?><?= $isToday ? ' · Today' : '' ?></strong>
         <a class="btn btn-secondary btn-sm room-next" href="/rooms?date=<?= esc($next) ?>" aria-label="Next day"><?= icon('chevron-left', 14) ?></a>
         <?php if (! $isToday): ?>
-            <a class="btn-link" href="/rooms">Back to today</a>
+            <a class="btn-chip" href="/rooms"><?= icon('calendar', 15) ?> Back to today</a>
         <?php endif ?>
     </div>
     <form method="get" action="/rooms" class="room-jump">
@@ -56,7 +56,7 @@
 
 <?php if ($rooms === []): ?>
     <div class="empty-state">
-        <?= icon('building', 40) ?>
+        <?= spot('rooms') ?>
         <div>No rooms have been set up yet.<?= $isSuper ? ' <a href="/rooms/manage">Add the first room</a>.' : ' Ask a super admin to add some.' ?></div>
     </div>
 <?php else: ?>
