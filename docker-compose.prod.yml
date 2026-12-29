@@ -28,7 +28,7 @@ services:
       - MAIL_PASS=${MAIL_PASS:-}
       - MAIL_CRYPTO=${MAIL_CRYPTO:-tls}
       - MAIL_FROM=${MAIL_FROM:?set MAIL_FROM - relays reject unknown senders}
-      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-Chikiting System}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-UnTick Service Desk}
 
   db:
     restart: always

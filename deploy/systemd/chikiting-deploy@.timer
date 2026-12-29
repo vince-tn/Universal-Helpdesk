@@ -1,5 +1,5 @@
 [Unit]
-Description=Chikiting System - check for a new %i release every minute
+Description=UnTick Service Desk - check for a new %i release every minute
 
 [Timer]
 OnBootSec=2min

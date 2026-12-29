@@ -10,7 +10,7 @@ services:
       - MAIL_PASS=
       - MAIL_CRYPTO=
       - MAIL_FROM=staging@chikiting.local
-      - MAIL_FROM_NAME=Chikiting System (staging)
+      - MAIL_FROM_NAME=UnTick Service Desk (staging)
 
   db:
     container_name: helpdesk-staging-db

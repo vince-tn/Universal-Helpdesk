@@ -1,5 +1,5 @@
 [Unit]
-Description=Chikiting System - update the %i copy to its newest tested release
+Description=UnTick Service Desk - update the %i copy to its newest tested release
 After=docker.service network-online.target
 Wants=network-online.target
 Requires=docker.service
