@@ -7,9 +7,11 @@
     <?= theme_head() ?>
     <link rel="stylesheet" href="<?= esc(asset('css/style.css')) ?>">
     <?= brand_css() ?>
+    <link rel="stylesheet" href="<?= esc(asset('css/sky.css')) ?>">
 </head>
 <body>
     <div class="auth-shell">
+        <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
             <div class="auth-brand"><?= brand_lockup(34) ?></div>
@@ -64,7 +66,9 @@
                     </div>
                 <?php endif ?>
 
-                <div class="auth-switch">Already have an account? <a href="/login">Log in</a></div>
+                <div class="auth-foot">
+                    <a href="/login" class="btn btn-secondary"><?= icon('lock', 16) ?> Log in</a>
+                </div>
             </div>
         </div>
     </div>

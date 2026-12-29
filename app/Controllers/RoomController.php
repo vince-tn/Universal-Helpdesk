@@ -585,7 +585,7 @@ class RoomController extends BaseController
                 $attachments[] = [RoomInvite::ics($rows), 'room-booking.ics', 'text/calendar'];
             }
 
-            $body .= "\nChikiting System\n";
+            $body .= "\n" . brand_name() . "\n";
 
             (new Mailer())->send($to, $subject, $body, $attachments);
         } catch (\Throwable $e) {

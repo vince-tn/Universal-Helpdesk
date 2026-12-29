@@ -7,16 +7,18 @@
     <?= theme_head() ?>
     <link rel="stylesheet" href="<?= esc(asset('css/style.css')) ?>">
     <?= brand_css() ?>
+    <link rel="stylesheet" href="<?= esc(asset('css/sky.css')) ?>">
 </head>
 <body>
     <div class="auth-shell">
+        <?= view('auth/_sky') ?>
         <?= theme_toggle('auth-theme') ?>
         <div class="auth-wrap">
             <div class="auth-brand"><?= brand_lockup(34) ?></div>
 
             <div class="auth-card">
                 <h1>Welcome back</h1>
-                <div class="subtitle"><?= esc(brand_name()) ?></div>
+                <div class="subtitle">Log in with your work email.</div>
 
                 <?php if (session()->getFlashdata('error')): ?>
                     <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>
@@ -32,9 +34,11 @@
                         <input type="email" id="email" name="email" value="<?= esc(old('email')) ?>" required autofocus>
                     </div>
                     <div class="form-group">
-                        <label for="password">Password</label>
-                        <input type="password" id="password" name="password" required>
-                        <a href="/forgot" class="auth-forgot">Forgot password?</a>
+                        <div class="label-row">
+                            <label for="password">Password</label>
+                            <a href="/forgot" class="auth-forgot">Forgot password?</a>
+                        </div>
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
                     </div>
                     <button type="submit" class="btn"><?= icon('lock', 16) ?> Log in</button>
                 </form>
@@ -44,7 +48,9 @@
                     <a href="/sso/login" class="btn btn-secondary auth-sso"><?= icon('building', 16) ?> Sign in with Microsoft</a>
                 <?php endif ?>
 
-                <div class="auth-switch">New here? <a href="/signup">Create a requester account</a></div>
+                <div class="auth-foot">
+                    <a href="/signup" class="btn btn-secondary"><?= icon('user-plus', 16) ?> Sign up</a>
+                </div>
             </div>
 
         </div>
