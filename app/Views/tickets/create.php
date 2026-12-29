@@ -39,7 +39,7 @@
             </div>
 
             <div class="form-group">
-                <label for="submitting_role">Sub-team</label>
+                <label for="submitting_role">Role</label>
                 <select id="submitting_role" name="submitting_role" data-selected="<?= esc(old('submitting_role')) ?>">
                     <option value="">Select a team first...</option>
                 </select>

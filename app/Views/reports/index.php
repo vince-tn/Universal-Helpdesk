@@ -314,6 +314,92 @@
     </section>
 </div>
 
+<?php
+    $preview  = 5;
+    $more     = static fn (int $count): string => $count > 5
+        ? '<button type="button" class="rank-more" data-rank-more data-label="Show all ' . $count . '">Show all ' . $count . '</button>'
+        : '';
+    $duration = static fn (?float $m): string => $m === null ? '–' : format_duration($m);
+?>
+
+<div class="dash-row dash-row-split">
+    <section class="dash-card">
+        <header class="dash-card-head">
+            <h3><?= icon('clock', 16) ?> Longest tickets</h3>
+            <span class="dash-note">Open ones count up to now</span>
+        </header>
+        <?php if ($longest === []): ?>
+            <div class="dash-empty">No tickets in this range.</div>
+        <?php else: ?>
+            <ol class="rank-list" data-rank>
+                <?php foreach ($longest as $i => $r): ?>
+                    <li class="<?= $i >= $preview ? 'is-extra' : '' ?>">
+                        <span class="rank-no"><?= $i + 1 ?></span>
+                        <a class="rank-who" href="/tickets/<?= esc(rawurlencode($r['id']), 'attr') ?>">
+                            <b><?= esc($r['title']) ?></b>
+                            <small><?= esc($r['owner']) ?></small>
+                        </a>
+                        <span class="rank-tag<?= $r['done'] ? '' : ' is-open' ?>"><?= esc($r['done'] ? $r['status'] : 'Still open') ?></span>
+                        <span class="rank-val"><?= esc($duration($r['minutes'])) ?></span>
+                    </li>
+                <?php endforeach ?>
+            </ol>
+            <?= $more(count($longest)) ?>
+        <?php endif ?>
+    </section>
+    <section class="dash-card">
+        <header class="dash-card-head"><h3><?= icon('bars', 16) ?> Time to resolve</h3></header>
+        <?php if (array_sum($durations) === 0): ?>
+            <div class="dash-empty">No resolved tickets in this range yet.</div>
+        <?php else: ?>
+            <?= $columns($durations, static fn (string $b): string => match ($b) {
+                'Under 1 hr', '1-4 hrs' => 'var(--chart-5)',
+                '4-24 hrs'                => 'var(--chart-1)',
+                '1-3 days'                  => 'var(--chart-3)',
+                default                        => 'var(--vermilion)',
+            }) ?>
+        <?php endif ?>
+    </section>
+</div>
+
+<div class="dash-row dash-row-even">
+    <?php foreach ([
+        ['rows' => $raisers, 'title' => 'Who raises the most tickets', 'icon' => 'inbox', 'by' => 'tickets', 'unit' => 'raised', 'empty' => 'No tickets in this range.'],
+        ['rows' => $closers, 'title' => 'Who resolves the most tickets', 'icon' => 'check', 'by' => 'resolved', 'unit' => 'resolved', 'empty' => 'No resolved tickets in this range yet.'],
+    ] as $card): ?>
+        <section class="dash-card">
+            <header class="dash-card-head">
+                <h3><?= icon($card['icon'], 16) ?> <?= esc($card['title']) ?></h3>
+                <?php if (count($card['rows']) > $peopleTop): ?>
+                    <span class="dash-note">Top <?= $peopleTop ?>. The summary CSV lists everyone.</span>
+                <?php endif ?>
+            </header>
+            <?php if ($card['rows'] === []): ?>
+                <div class="dash-empty"><?= esc($card['empty']) ?></div>
+            <?php else: ?>
+                <?php $rows = array_slice($card['rows'], 0, $peopleTop); $top = max(1, $rows[0][$card['by']]); ?>
+                <ol class="rank-list" data-rank>
+                    <?php foreach ($rows as $i => $r): ?>
+                        <li class="<?= $i >= $preview ? 'is-extra' : '' ?>">
+                            <span class="rank-no"><?= $i + 1 ?></span>
+                            <span class="rank-who">
+                                <b><?= esc($r['name']) ?></b>
+                                <small><?= esc(($r['sub'] !== '' ? $r['sub'] : 'No department')
+                                    . ($card['by'] === 'tickets'
+                                        ? ($r['open'] > 0 ? ', ' . $r['open'] . ' still open' : '')
+                                        : ($r['slaMet'] !== null ? ', ' . $pct($r['slaMet']) . ' on time' : ''))) ?></small>
+                            </span>
+                            <span class="rank-bar"><span style="width:<?= max(4, round($r[$card['by']] / $top * 100)) ?>%"></span></span>
+                            <span class="rank-val"><span><b><?= $r[$card['by']] ?></b> <?= $card['unit'] ?></span><small><?= $r['avgRes'] === null ? 'none resolved yet' : 'avg ' . esc(format_duration($r['avgRes'])) ?></small></span>
+                        </li>
+                    <?php endforeach ?>
+                </ol>
+                <?= $more(count($rows)) ?>
+            <?php endif ?>
+        </section>
+    <?php endforeach ?>
+</div>
+
 <?php foreach ($breakdowns as $key => $b): ?>
     <section class="dash-card dash-table-card">
         <header class="dash-card-head">
@@ -362,6 +448,13 @@
 
 <script>
 (function () {
+    document.querySelectorAll('[data-rank-more]').forEach(function (btn) {
+        var list = btn.previousElementSibling;
+        btn.addEventListener('click', function () {
+            var open = list.classList.toggle('is-all');
+            btn.textContent = open ? 'Show fewer' : btn.getAttribute('data-label');
+        });
+    });
     var custom = document.querySelector('[data-custom]');
     document.querySelectorAll('[data-range]').forEach(function (r) {
         r.addEventListener('change', function () {

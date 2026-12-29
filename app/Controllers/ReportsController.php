@@ -20,6 +20,8 @@ class ReportsController extends BaseController
     private const RANGES    = ['7', '30', '90', 'custom'];
     private const CHUNK     = 500;
     private const TABLE_TOP = 15;
+    private const PEOPLE_TOP = 50;
+    private const DURATIONS = ['Under 1 hr', '1-4 hrs', '4-24 hrs', '1-3 days', '3+ days'];
 
     protected TicketMetaModel $metaModel;
     protected BaseConnection $db;
@@ -169,6 +171,75 @@ class ReportsController extends BaseController
         return $first;
     }
 
+    private function resolversFor(array $ids, array $tickets, array $usersById): array
+    {
+        $out = [];
+
+        foreach (array_chunk($ids, self::CHUNK) as $chunk) {
+            $rows = $this->db->table('ticket_events')
+                ->select('ticket_id, user_id')
+                ->where('event', 'status')
+                ->whereIn('to_value', self::DONE)
+                ->whereIn('ticket_id', $chunk)
+                ->where('user_id >', 0)
+                ->orderBy('id', 'ASC')
+                ->get()
+                ->getResultArray();
+
+            foreach ($rows as $r) {
+                $id   = (string) $r['ticket_id'];
+                $user = $usersById[(int) $r['user_id']] ?? null;
+
+                if ($user === null || ! isset($tickets[$id]) || ! in_array((string) ($user['role'] ?? ''), UserModel::STAFF_ROLES, true)) {
+                    continue;
+                }
+
+                if (strtolower(trim((string) $user['email'])) === $tickets[$id]['reqEmail']) {
+                    continue;
+                }
+
+                $out[$id] = (int) $r['user_id'];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function durationBucket(float $minutes): string
+    {
+        return match (true) {
+            $minutes < 60    => self::DURATIONS[0],
+            $minutes < 240   => self::DURATIONS[1],
+            $minutes < 1440  => self::DURATIONS[2],
+            $minutes < 4320  => self::DURATIONS[3],
+            default          => self::DURATIONS[4],
+        };
+    }
+
+    public static function rankPeople(array $people, string $by): array
+    {
+        $rows = array_map(static fn ($p) => [
+            'name'     => $p['name'],
+            'sub'      => $p['sub'],
+            'tickets'  => $p['tickets'],
+            'open'     => $p['open'],
+            'resolved' => $p['resolved'],
+            'avgRes'   => self::average($p['res']),
+            'slaMet'   => self::pct($p['met'], $p['met'] + $p['breached']),
+        ], array_values($people));
+
+        $rows = array_values(array_filter($rows, static fn ($r) => $r[$by] > 0));
+
+        usort($rows, static fn ($a, $b) => [$b[$by], $a['avgRes'] ?? PHP_FLOAT_MAX, $a['name']] <=> [$a[$by], $b['avgRes'] ?? PHP_FLOAT_MAX, $b['name']]);
+
+        return $rows;
+    }
+
+    private static function emptyPerson(string $name, string $sub): array
+    {
+        return ['name' => $name, 'sub' => $sub, 'tickets' => 0, 'open' => 0, 'resolved' => 0, 'res' => [], 'met' => 0, 'breached' => 0];
+    }
+
     private function feedbackFor(array $ids): array
     {
         $ratings = [];
@@ -232,7 +303,7 @@ class ReportsController extends BaseController
         $hasFeedback = $this->hasTable('ticket_feedback');
         $hasCompany  = $this->hasColumn('users', 'company');
 
-        $userCols  = 'id, name, email, department' . ($hasCompany ? ', company' : '');
+        $userCols  = 'id, name, email, role, department' . ($hasCompany ? ', company' : '');
         $usersById = [];
         $byEmail   = [];
         foreach ($this->db->table('users')->select($userCols)->get()->getResultArray() as $u) {
@@ -241,7 +312,7 @@ class ReportsController extends BaseController
         }
 
         $raw = $this->db->table('tickets')
-            ->select('id, requester, requester_email, submitting_department, responsible_department, responsible_role, category, status, created_at, updated_at')
+            ->select('id, request_title, requester, requester_email, submitting_department, responsible_department, responsible_role, category, status, created_at, updated_at')
             ->where('created_at >=', $filters['dateFrom'] . ' 00:00:00')
             ->where('created_at <=', $filters['dateTo'] . ' 23:59:59')
             ->orderBy('created_at', 'ASC')
@@ -266,12 +337,14 @@ class ReportsController extends BaseController
                 'created'  => self::ts($r['created_at']) ?? $now,
                 'updated'  => self::ts($r['updated_at']),
                 'dept'     => $dept !== '' ? $dept : 'Unrouted',
-                'role'     => trim((string) $r['responsible_role']) ?: 'No sub-team set',
+                'role'     => trim((string) $r['responsible_role']) ?: 'No role set',
                 'reqDept'  => trim((string) $r['submitting_department']) ?: 'Not given',
                 'company'  => trim((string) ($byEmail[$email]['company'] ?? '')) ?: 'Unknown company',
                 'category' => trim((string) $r['category']) ?: 'Uncategorized',
                 'reqEmail' => $email,
                 'reqName'  => strtolower(trim((string) $r['requester'])),
+                'reqLabel' => trim((string) $r['requester']),
+                'title'    => trim((string) ($r['request_title'] ?? '')),
             ];
         }
 
@@ -284,6 +357,13 @@ class ReportsController extends BaseController
         ));
         $fallbackFirst = $needFallback === [] ? [] : $this->firstStaffReplies($needFallback, $tickets, $usersById);
         $ratings       = $hasFeedback && $ids !== [] ? $this->feedbackFor($ids) : [];
+        $doneIds       = array_values(array_filter($ids, static fn ($id) => in_array($tickets[$id]['status'], self::DONE, true)));
+        $resolvers     = $doneIds !== [] && $this->hasTable('ticket_events') ? $this->resolversFor($doneIds, $tickets, $usersById) : [];
+
+        $raisers   = [];
+        $closers   = [];
+        $durations = array_fill_keys(self::DURATIONS, 0);
+        $longest   = [];
 
         $statusCounts   = array_fill_keys(self::STATUSES, 0);
         $priorityCounts = array_fill_keys(priorities(), 0);
@@ -391,6 +471,55 @@ class ReportsController extends BaseController
             $agentId   = (int) ($m['assigned_to'] ?? 0);
             $agentName = $agentId > 0 ? (string) ($usersById[$agentId]['name'] ?? 'Removed user #' . $agentId) : 'Unassigned';
 
+            $reqUser = $t['reqEmail'] !== '' ? ($byEmail[$t['reqEmail']] ?? null) : null;
+            $reqKey  = $t['reqEmail'] !== '' ? $t['reqEmail'] : 'name:' . $t['reqName'];
+            if ($reqKey !== 'name:') {
+                $p = $raisers[$reqKey] ?? self::emptyPerson(
+                    trim((string) ($reqUser['name'] ?? '')) ?: ($t['reqLabel'] !== '' ? $t['reqLabel'] : $t['reqEmail']),
+                    trim((string) ($reqUser['department'] ?? '')) ?: ($t['reqDept'] !== 'Not given' ? $t['reqDept'] : '')
+                );
+                $p['tickets']++;
+                $p['open']     += $isOpen ? 1 : 0;
+                $p['resolved'] += $isDone ? 1 : 0;
+                if ($resMin !== null) {
+                    $p['res'][] = $resMin;
+                }
+                $raisers[$reqKey] = $p;
+            }
+
+            $closerId = $isDone ? ($resolvers[$id] ?? $agentId) : 0;
+            if ($closerId > 0) {
+                $u = $usersById[$closerId] ?? null;
+                $p = $closers[$closerId] ?? self::emptyPerson(
+                    (string) ($u['name'] ?? 'Removed user #' . $closerId),
+                    trim((string) ($u['department'] ?? ''))
+                );
+                $p['tickets']++;
+                $p['resolved']++;
+                if ($resMin !== null) {
+                    $p['res'][] = $resMin;
+                }
+                $p['met']      += $sla === 'met' ? 1 : 0;
+                $p['breached'] += $sla === 'breached' ? 1 : 0;
+                $closers[$closerId] = $p;
+            }
+
+            if ($isDone && $resMin !== null) {
+                $durations[self::durationBucket($resMin)]++;
+            }
+
+            $runMin = $isDone ? $resMin : ($isOpen ? max(0, ($now - $t['created']) / 60 - $paused) : null);
+            if ($runMin !== null) {
+                $longest[] = [
+                    'id'      => (string) $id,
+                    'title'   => $t['title'] !== '' ? $t['title'] : 'Ticket ' . $id,
+                    'status'  => $status,
+                    'done'    => $isDone,
+                    'owner'   => $agentName,
+                    'minutes' => $runMin,
+                ];
+            }
+
             $keys = [
                 'dept'    => $t['dept'],
                 'role'    => $t['role'],
@@ -417,6 +546,8 @@ class ReportsController extends BaseController
 
         arsort($categoryCounts);
         $total = count($tickets);
+
+        usort($longest, static fn ($a, $b) => $b['minutes'] <=> $a['minutes']);
 
         // self help: resolved with no staff reply after an ai suggestion, plus answer votes
         $doneTickets   = array_filter($tickets, static fn ($t) => in_array($t['status'], self::DONE, true));
@@ -460,9 +591,13 @@ class ReportsController extends BaseController
             'topCategories'  => array_slice($categoryCounts, 0, 6, true),
             'volumeByDay'    => $volume,
             'volumeTrimmed'  => strtotime($filters['dateFrom']) < $volStart,
+            'durations'      => $durations,
+            'longest'        => array_slice($longest, 0, self::PEOPLE_TOP),
+            'raisers'        => self::rankPeople($raisers, 'tickets'),
+            'closers'        => self::rankPeople($closers, 'resolved'),
             'breakdowns'     => [
                 'dept'    => ['title' => 'By responsible department', 'rows' => self::finishGroups($groupKeys['dept'])],
-                'role'    => ['title' => 'By sub-team', 'rows' => self::finishGroups($groupKeys['role'])],
+                'role'    => ['title' => 'By role', 'rows' => self::finishGroups($groupKeys['role'])],
                 'reqDept' => ['title' => 'By requester department', 'rows' => self::finishGroups($groupKeys['reqDept'])],
                 'company' => ['title' => 'By company', 'rows' => self::finishGroups($groupKeys['company'])],
                 'agent'   => ['title' => 'By agent', 'rows' => self::finishGroups($groupKeys['agent'])],
@@ -475,6 +610,7 @@ class ReportsController extends BaseController
         $data = $this->compute($this->filters());
 
         $data['tableTop']    = self::TABLE_TOP;
+        $data['peopleTop']   = self::PEOPLE_TOP;
         $data['canExport']   = ExportGuard::allowed(current_user());
         $data['queryString'] = http_build_query(array_filter([
             'range'      => $data['range'],
@@ -537,6 +673,30 @@ class ReportsController extends BaseController
         ];
         foreach ($d['ageing'] as $bucket => $count) {
             $lines[] = ['Open backlog ' . $bucket, $count];
+        }
+
+        $lines[] = [];
+        $lines[] = ['Time to resolve', 'Tickets'];
+        foreach ($d['durations'] as $bucket => $count) {
+            $lines[] = [$bucket, $count];
+        }
+
+        $lines[] = [];
+        $lines[] = ['Tickets raised by person', 'Department', 'Raised', 'Still open', 'Resolved', 'Avg time to resolve (hours)'];
+        foreach ($d['raisers'] as $r) {
+            $lines[] = [$r['name'], $r['sub'], $r['tickets'], $r['open'], $r['resolved'], self::hours($r['avgRes'])];
+        }
+
+        $lines[] = [];
+        $lines[] = ['Tickets resolved by person', 'Department', 'Resolved', 'Avg time to resolve (hours)', 'SLA met %'];
+        foreach ($d['closers'] as $r) {
+            $lines[] = [$r['name'], $r['sub'], $r['resolved'], self::hours($r['avgRes']), $sla($r['slaMet'])];
+        }
+
+        $lines[] = [];
+        $lines[] = ['Longest tickets', 'Ticket', 'Status', 'Owner', 'Duration (hours)'];
+        foreach ($d['longest'] as $r) {
+            $lines[] = [$r['title'], $r['id'], $r['status'], $r['owner'], self::hours($r['minutes'])];
         }
 
         foreach ($d['breakdowns'] as $b) {
