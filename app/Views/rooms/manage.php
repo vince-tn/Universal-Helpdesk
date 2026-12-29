@@ -49,15 +49,24 @@
                     <?php endforeach ?>
                 </select>
             </div>
-            <div>
-                <label for="ly-new">Layout icon</label>
-                <select id="ly-new" name="layout">
-                    <option value="">Guess from name and size</option>
+            <fieldset class="layout-pick">
+                <legend>Layout icon</legend>
+                <?php $picked = (string) old('layout', ''); ?>
+                <div class="layout-opts">
+                    <label class="layout-opt" title="Guess from name and size">
+                        <input type="radio" name="layout" value="" <?= $picked === '' ? 'checked' : '' ?>>
+                        <span class="layout-tile"><?= icon('sparkle', 20) ?></span>
+                        <span class="sr-only">Guess from name and size</span>
+                    </label>
                     <?php foreach (\App\Models\RoomModel::LAYOUTS as $key => $label): ?>
-                        <option value="<?= esc($key, 'attr') ?>" <?= (string) old('layout', '') === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                        <label class="layout-opt" title="<?= esc($label, 'attr') ?>">
+                            <input type="radio" name="layout" value="<?= esc($key, 'attr') ?>" <?= $picked === $key ? 'checked' : '' ?>>
+                            <span class="layout-tile"><?= room_art(['layout' => $key], 30) ?></span>
+                            <span class="sr-only"><?= esc($label) ?></span>
+                        </label>
                     <?php endforeach ?>
-                </select>
-            </div>
+                </div>
+            </fieldset>
         </div>
         <div class="room-edit-foot">
             <div class="checkbox-row">
@@ -109,15 +118,24 @@
                             <?php endforeach ?>
                         </select>
                     </div>
-                    <div>
-                        <label for="ly-<?= $id ?>">Layout icon</label>
-                        <select id="ly-<?= $id ?>" name="layout">
-                            <option value="">Guess from name and size</option>
+                    <fieldset class="layout-pick">
+                        <legend>Layout icon</legend>
+                        <?php $picked = (string) ($r['layout'] ?? ''); ?>
+                        <div class="layout-opts">
+                            <label class="layout-opt" title="Guess from name and size">
+                                <input type="radio" name="layout" value="" <?= $picked === '' ? 'checked' : '' ?>>
+                                <span class="layout-tile"><?= icon('sparkle', 20) ?></span>
+                                <span class="sr-only">Guess from name and size</span>
+                            </label>
                             <?php foreach (\App\Models\RoomModel::LAYOUTS as $key => $label): ?>
-                                <option value="<?= esc($key, 'attr') ?>" <?= (string) ($r['layout'] ?? '') === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <label class="layout-opt" title="<?= esc($label, 'attr') ?>">
+                                    <input type="radio" name="layout" value="<?= esc($key, 'attr') ?>" <?= $picked === $key ? 'checked' : '' ?>>
+                                    <span class="layout-tile"><?= room_art(['layout' => $key], 30) ?></span>
+                                    <span class="sr-only"><?= esc($label) ?></span>
+                                </label>
                             <?php endforeach ?>
-                        </select>
-                    </div>
+                        </div>
+                    </fieldset>
                 </div>
                 <div class="room-edit-foot">
                     <div class="checkbox-row">
