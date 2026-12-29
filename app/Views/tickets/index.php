@@ -61,12 +61,14 @@
     </div>
     <div class="table-actions">
         <?php if (\App\Libraries\ExportGuard::allowed($user)): ?>
-        <div class="export-group">
-            <span class="export-label"><?= icon('download', 14) ?> Export</span>
-            <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'csv']))) ?>">CSV</a>
-            <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'xls']))) ?>">Excel</a>
-            <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'json']))) ?>">JSON</a>
-        </div>
+        <details class="menu">
+            <summary class="btn btn-secondary"><?= icon('download', 16) ?> Export <?= icon('chevron-down', 14) ?></summary>
+            <div class="menu-pop">
+                <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'csv']))) ?>">CSV <span>.csv</span></a>
+                <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'xls']))) ?>">Excel <span>.xls</span></a>
+                <a href="/tickets/export?<?= esc(http_build_query(array_merge($exportParams, ['format' => 'json']))) ?>">JSON <span>.json</span></a>
+            </div>
+        </details>
         <?php endif ?>
         <a href="/tickets/new" class="btn"><?= icon('plus', 16) ?> New Ticket</a>
     </div>
@@ -79,22 +81,26 @@
     <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>
 <?php endif ?>
 
-<div class="stat-cards">
-    <div class="stat-card">
-        <div class="value"><?= $total ?></div>
-        <div class="label">Total Tickets</div>
+<div class="stat-strip">
+    <div class="stat">
+        <span class="stat-ico"><?= icon('ticket', 18) ?></span>
+        <b><?= $total ?></b>
+        <span class="stat-lbl">Total</span>
     </div>
-    <div class="stat-card accent-new">
-        <div class="value"><?= $statusCounts['New'] ?></div>
-        <div class="label">New</div>
+    <div class="stat tone-new">
+        <span class="stat-ico"><?= icon('inbox', 18) ?></span>
+        <b><?= $statusCounts['New'] ?></b>
+        <span class="stat-lbl">New</span>
     </div>
-    <div class="stat-card accent-progress">
-        <div class="value"><?= $statusCounts['In Progress'] ?></div>
-        <div class="label">In Progress</div>
+    <div class="stat tone-progress">
+        <span class="stat-ico"><?= icon('clock', 18) ?></span>
+        <b><?= $statusCounts['In Progress'] ?></b>
+        <span class="stat-lbl">In progress</span>
     </div>
-    <div class="stat-card accent-done">
-        <div class="value"><?= $statusCounts['Resolved'] + $statusCounts['Closed'] ?></div>
-        <div class="label">Resolved / Closed</div>
+    <div class="stat tone-done">
+        <span class="stat-ico"><?= icon('check', 18) ?></span>
+        <b><?= $statusCounts['Resolved'] + $statusCounts['Closed'] ?></b>
+        <span class="stat-lbl">Resolved or closed</span>
     </div>
 </div>
 
@@ -152,7 +158,7 @@
     <?= csrf_field() ?>
     <input type="hidden" name="return" value="<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $page]))) ?>">
     <label class="bulk-all"><input type="checkbox" data-bulk-all> Select all on this page</label>
-    <span class="bulk-count" data-bulk-count aria-live="polite">Tick tickets to change them together</span>
+    <span class="bulk-count" data-bulk-count aria-live="polite"></span>
     <select name="action" data-bulk-action aria-label="Bulk action">
         <option value="">Choose an action</option>
         <option value="assign">Assign to</option>
@@ -281,7 +287,7 @@
     function selected() { return picks.filter(function (p) { return p.checked; }).length; }
     function sync() {
         var n = selected();
-        count.textContent = n === 0 ? 'Tick tickets to change them together' : n + ' selected';
+        count.textContent = n === 0 ? '' : n + ' selected';
         all.checked = n > 0 && n === picks.length;
         all.indeterminate = n > 0 && n < picks.length;
         submit.disabled = n === 0 || !action.value;

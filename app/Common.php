@@ -290,7 +290,7 @@ if (! function_exists('theme_head')) {
         return $icon . "\n" . <<<HTML
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
         <script>
         (function () {
             var el = document.documentElement;
@@ -407,6 +407,14 @@ if (! function_exists('icon')) {
             'bars' => '<path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/>',
             'pie' => '<path d="M12 3.5a8.5 8.5 0 108.5 8.5H12V3.5z"/><path d="M15 3.9A8.5 8.5 0 0120.1 9H15V3.9z"/>',
             'gauge' => '<path d="M4.5 16.5a7.5 7.5 0 1115 0"/><path d="M12 16.5l3.5-4.5"/>',
+            'trash' => '<path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5l.8 12.2a1.5 1.5 0 001.5 1.3h6.4a1.5 1.5 0 001.5-1.3l.8-12.2"/><path d="M10 10.5v6M14 10.5v6"/>',
+            'power' => '<path d="M12 3.5v8"/><path d="M7.2 6.5a7 7 0 109.6 0"/>',
+            'chevron-down' => '<path d="M6 9.5l6 6 6-6"/>',
+            'filter' => '<path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 1.8v-7.2L4 5.5z"/>',
+            'tag' => '<path d="M3.5 12.2V4.8c0-.7.6-1.3 1.3-1.3h7.4l8.3 8.3-8.7 8.7-8.3-8.3z"/><circle cx="8.2" cy="8.2" r="1.4"/>',
+            'route' => '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h7.3a3 3 0 000-6h-7a3 3 0 010-6h7.3"/>',
+            'cpu' => '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
+            'book' => '<path d="M4.5 5.5c2.6-1.2 5.1-1.2 7.5 0v14c-2.4-1.2-4.9-1.2-7.5 0v-14z"/><path d="M12 5.5c2.4-1.2 4.9-1.2 7.5 0v14c-2.6-1.2-5.1-1.2-7.5 0"/>',
         ];
 
         $body = $paths[$name] ?? $paths['ticket'];

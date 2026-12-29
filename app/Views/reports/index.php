@@ -171,15 +171,15 @@
         <div class="subtitle">Tickets created <?= esc($rangeTxt) ?><?= $department !== '' ? ' in ' . esc($department) : '' ?>. Updated <?= esc(date('j M Y g:i A')) ?>.</div>
     </div>
     <?php if ($canExport): ?>
-        <div class="report-exports">
-            <a class="btn btn-secondary btn-sm" href="/reports/export?<?= esc($queryString) ?>"><?= icon('download', 14) ?> Summary CSV</a>
-            <div class="export-group">
-                <span class="export-label">Raw tickets</span>
-                <a href="/tickets/export?format=csv">CSV</a>
-                <a href="/tickets/export?format=xls">Excel</a>
-                <a href="/tickets/export?format=json">JSON</a>
+        <details class="menu">
+            <summary class="btn btn-secondary"><?= icon('download', 16) ?> Export <?= icon('chevron-down', 14) ?></summary>
+            <div class="menu-pop">
+                <a href="/reports/export?<?= esc($queryString) ?>">This summary <span>.csv</span></a>
+                <a href="/tickets/export?format=csv">All tickets <span>.csv</span></a>
+                <a href="/tickets/export?format=xls">All tickets <span>.xls</span></a>
+                <a href="/tickets/export?format=json">All tickets <span>.json</span></a>
             </div>
-        </div>
+        </details>
     <?php endif ?>
 </div>
 

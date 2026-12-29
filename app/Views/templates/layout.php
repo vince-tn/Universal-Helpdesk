@@ -86,5 +86,14 @@
         </main>
     </div>
     <?= theme_toggle_script() ?>
+    <script>
+    (function () {
+        function closeMenus(except) {
+            document.querySelectorAll('details.menu[open]').forEach(function (d) { if (d !== except) d.removeAttribute('open'); });
+        }
+        document.addEventListener('click', function (e) { closeMenus(e.target.closest ? e.target.closest('details.menu') : null); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(null); });
+    })();
+    </script>
 </body>
 </html>
