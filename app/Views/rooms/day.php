@@ -16,12 +16,13 @@
         $r     = $col['room'];
         $gear  = RoomModel::equipmentList($r['equipment'] ?? '');
         $html  = '<div class="rg-room">';
-        $html .= room_art($r, 30) . '<span class="rg-room-name">' . esc($r['name']) . '</span>';
-        $html .= '<span class="rg-room-meta">Fits ' . (int) $r['capacity'] . ($gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '') . '</span>';
+        $html .= room_art($r, 30) . '<span class="rg-room-text"><span class="rg-room-name">' . esc($r['name']) . '</span>';
+        $html .= '<span class="rg-room-meta">Fits ' . (int) $r['capacity'] . ($gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '') . '</span></span>';
+        $html .= '<span class="rg-room-foot">';
         if ((int) $r['needs_approval'] === 1) {
             $html .= '<span class="rg-room-tag">Needs approval</span>';
         }
-        $html .= '<a class="rg-room-issue" href="/tickets/new?room=' . (int) $r['id'] . '">' . icon('flag', 13) . ' Report an issue</a>';
+        $html .= '<a class="rg-room-issue" href="/tickets/new?room=' . (int) $r['id'] . '">' . icon('flag', 13) . ' Report an issue</a></span>';
         $html .= '</div>';
         $headers[] = $html;
     }
@@ -32,11 +33,13 @@
         <h1>Room bookings</h1>
         <div class="subtitle">See which rooms are free and book one in seconds. Tap any open slot to start.</div>
     </div>
-    <a href="/rooms/book?date=<?= esc($day->format('Y-m-d')) ?>" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    <div class="page-actions">
+        <?php include __DIR__ . '/_nav.php' ?>
+        <a href="/rooms/book?date=<?= esc($day->format('Y-m-d')) ?>" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    </div>
 </div>
 
 <?php include __DIR__ . '/_flash.php' ?>
-<?php include __DIR__ . '/_nav.php' ?>
 
 <div class="room-toolbar">
     <div class="room-dates">

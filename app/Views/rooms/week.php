@@ -27,11 +27,13 @@
         <h1>Room bookings</h1>
         <div class="subtitle">One room, the whole week. Tap any open slot to book it.</div>
     </div>
-    <a href="/rooms/book?date=<?= esc($day->format('Y-m-d')) ?><?= $room !== null ? '&amp;room=' . (int) $room['id'] : '' ?>" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    <div class="page-actions">
+        <?php include __DIR__ . '/_nav.php' ?>
+        <a href="/rooms/book?date=<?= esc($day->format('Y-m-d')) ?><?= $room !== null ? '&amp;room=' . (int) $room['id'] : '' ?>" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    </div>
 </div>
 
 <?php include __DIR__ . '/_flash.php' ?>
-<?php include __DIR__ . '/_nav.php' ?>
 
 <?php if ($room === null): ?>
     <div class="empty-state">

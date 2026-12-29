@@ -13,7 +13,7 @@
     <table class="room-grid">
         <thead>
             <tr>
-                <th class="rg-time" scope="col">Time</th>
+                <th class="rg-time" scope="col"><span class="sr-only">Time</span></th>
                 <?php foreach ($headers as $header): ?>
                     <th scope="col"><?= $header ?></th>
                 <?php endforeach ?>

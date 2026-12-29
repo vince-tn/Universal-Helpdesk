@@ -1650,7 +1650,7 @@ a.rank-who:hover b { color: var(--accent); text-decoration: underline; }
 .auth-card .auth-wordmark .brand-mark { flex-shrink: 0; }
 .auth-word { display: block; line-height: 1.05; font-family: var(--font-display); font-size: clamp(20px, 5.6vw, 27px); font-weight: 800; font-stretch: 112%; letter-spacing: -0.025em; white-space: nowrap; color: var(--ink); }
 .auth-word b { font: inherit; color: inherit; }
-.auth-word > span { font-weight: 500; }
+.auth-word > span { font-weight: inherit; }
 .auth-card h1 { font-size: 22px; }
 .auth-card .auth-brand:not(.auth-wordmark) { justify-content: flex-start; margin-bottom: 24px; }
 
@@ -1719,3 +1719,31 @@ a.rank-who:hover b { color: var(--accent); text-decoration: underline; }
 }
 .auth-card > .auth-foot { box-sizing: border-box; height: var(--stub, auto); display: flex; align-items: center; padding-top: 0; padding-bottom: 0; border-top: 2px dashed var(--line); background: var(--paper-tint); }
 [data-theme="dark"] .auth-card > .auth-foot { border-top-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.035); }
+
+.sidebar .brand { gap: 9px; }
+.sidebar .brand .brand-mark { flex-shrink: 0; }
+.sidebar .brand-text { font-size: 15.5px; font-weight: 800; font-stretch: 92%; letter-spacing: -0.015em; }
+.sidebar-head { margin-bottom: 22px; }
+
+.page-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.page-actions .room-tabs { margin: 0; gap: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.page-actions .room-tabs a { border: none; background: none; padding: 7px 14px; min-height: 0; }
+.page-actions .room-tabs a:hover { background: var(--paper-tint); }
+.page-actions .room-tabs a.is-on { background: var(--ink); color: var(--surface); }
+.room-toolbar { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+.room-dates { gap: 8px; }
+.room-day-label { min-width: 0; padding: 0 6px; }
+.room-legend { margin-bottom: 12px; }
+.room-grid thead th { padding: 14px 14px 12px; }
+.rg-room { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 0; }
+.rg-room > .room-art { margin: 0; }
+.rg-room-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rg-room-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.rg-room-foot .rg-room-tag, .rg-room-foot .rg-room-issue { align-self: auto; margin: 0; }
+.room-grid thead .rg-time { vertical-align: bottom; }
+@media (max-width: 720px) {
+  .page-actions { width: 100%; }
+  .page-actions .room-tabs { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; scrollbar-width: none; }
+  .page-actions .room-tabs::-webkit-scrollbar { display: none; }
+  .page-actions .room-tabs a { white-space: nowrap; }
+}

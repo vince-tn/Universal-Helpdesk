@@ -12,10 +12,12 @@
         <h1>Manage rooms</h1>
         <div class="subtitle">Add rooms people can book, keep their details current, and hide rooms that are out of use.</div>
     </div>
+    <div class="page-actions">
+        <?php include __DIR__ . '/_nav.php' ?>
+    </div>
 </div>
 
 <?php include __DIR__ . '/_flash.php' ?>
-<?php include __DIR__ . '/_nav.php' ?>
 
 <div class="form-card room-form room-manage-add">
     <h2 class="room-h2">Add a room</h2>

@@ -21,11 +21,13 @@
         <h1>My bookings</h1>
         <div class="subtitle">Check in when you arrive, cancel what you no longer need, and add bookings to your calendar.</div>
     </div>
-    <a href="/rooms/book" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    <div class="page-actions">
+        <?php include __DIR__ . '/_nav.php' ?>
+        <a href="/rooms/book" class="btn"><?= icon('plus', 16) ?> Book a room</a>
+    </div>
 </div>
 
 <?php include __DIR__ . '/_flash.php' ?>
-<?php include __DIR__ . '/_nav.php' ?>
 
 <?php if ($isApprover): ?>
     <h2 class="room-h2">Waiting for your approval</h2>

@@ -30,7 +30,9 @@
                     <?= icon('sidebar', 18) ?>
                 </button>
             </div>
-            <div class="tagline"><?= esc(brand()->tagline) ?></div>
+            <?php if (stripos(brand_name(), brand()->tagline) === false): ?>
+                <div class="tagline"><?= esc(brand()->tagline) ?></div>
+            <?php endif ?>
 
             <nav>
                 <?= $link('/tickets', 'dashboard', $user['role'] === 'requester' ? 'My Tickets' : 'Dashboard', $here === 'tickets') ?>

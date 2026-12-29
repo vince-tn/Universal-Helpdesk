@@ -334,7 +334,7 @@ if (! function_exists('brand_lockup')) {
         $b = brand();
 
         if ($b->logo === '') {
-            return brand_mark($size) . '<span class="brand-text">' . esc($b->short) . '</span>';
+            return brand_mark($size) . '<span class="brand-text">' . esc($b->name) . '</span>';
         }
 
         $src = esc(asset($b->logo), 'attr');

@@ -63,12 +63,19 @@ touched() { echo "$changed" | grep -qE "$1"; }
 
 log "release/${branch}: ${deployed:0:7} -> ${target:0:7}"
 git -c advice.detachedHead=false checkout --quiet --detach "$target"
+app_before=$(docker compose ps -q app 2>/dev/null || true)
 
 if touched '^(docker/|docker-compose[^/]*\.yml$)'; then
     log "container setup changed - rebuilding"
     docker compose up -d --build --remove-orphans
 else
     docker compose up -d --no-recreate
+fi
+
+app_after=$(docker compose ps -q app 2>/dev/null || true)
+if [ -n "$app_before" ] && [ "$app_before" != "$app_after" ] && docker compose config --services 2>/dev/null | grep -qx tailscale; then
+    log "app container was replaced - reattaching the public tunnel"
+    docker compose up -d --no-deps --force-recreate tailscale
 fi
 
 if ! app_answers; then
