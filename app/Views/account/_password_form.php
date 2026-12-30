@@ -15,5 +15,10 @@
         </div>
     </div>
     <div class="field-hint password-rules"><?= esc($pwRules) ?></div>
-    <button type="submit" class="btn"><?= icon('lock', 16) ?> Change password</button>
+    <div class="password-actions">
+        <button type="submit" class="btn"><?= icon('lock', 16) ?> Change password</button>
+        <?php if (! empty($forced)): ?>
+            <button type="submit" form="pw-logout" class="btn btn-secondary" formnovalidate><?= icon('logout', 16) ?> Log out instead</button>
+        <?php endif ?>
+    </div>
 </form>

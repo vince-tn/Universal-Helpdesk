@@ -18,11 +18,11 @@
 </div>
 
 <?php if (session()->getFlashdata('error')): ?>
-    <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>
+    <span class="hello is-error" role="alert" data-flash data-stay><?= icon('flag', 14) ?> <?= esc(session()->getFlashdata('error')) ?></span>
 <?php endif ?>
 
 <?php if ($unavailable): ?>
-    <div class="alert alert-error"><?= icon('flag', 16) ?> Two-step sign-in cannot be set up yet because the server has no encryption key.</div>
+    <span class="hello is-error" role="alert" data-flash data-stay><?= icon('flag', 14) ?> Two-step sign-in cannot be set up yet because the server has no encryption key.</span>
     <div class="form-card narrow">
         <p><strong>For the administrator:</strong> set <code>encryption.key</code> or <code>MFA_KEY</code> in the server .env, then restart the app. Secrets are never stored without one.</p>
         <div class="field-hint">Generate a key with <code>openssl rand -hex 32</code> and keep it with your other server secrets. Changing it later means everyone sets up again.</div>

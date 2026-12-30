@@ -10,7 +10,7 @@
 </div>
 
 <?php if (session()->getFlashdata('error')): ?>
-    <div class="alert alert-error"><?= icon('flag', 16) ?> <?= esc(session()->getFlashdata('error')) ?></div>
+    <span class="hello is-error" role="alert" data-flash data-stay><?= icon('flag', 14) ?> <?= esc(session()->getFlashdata('error')) ?></span>
 <?php endif ?>
 
 <div class="form-card">

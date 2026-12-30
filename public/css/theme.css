@@ -1986,3 +1986,9 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 @keyframes co-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-companies .co-logo { animation: none; } }
 .auth-companies .co-logo[src*="/nais.png"] { width: 56px; object-fit: cover; padding: 5px 4px; }
+.hello.is-error { background: var(--vermilion-bg); color: var(--vermilion-tx); }
+.hello[data-stay] { animation-name: hello-in; animation-duration: 0.45s !important; }
+@keyframes hello-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.password-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.password-actions .btn { margin: 0; }
+@media (max-width: 760px) { .password-actions .btn { flex: 1 1 100%; justify-content: center; } }
