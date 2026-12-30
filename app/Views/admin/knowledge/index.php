@@ -130,6 +130,14 @@
     </div>
 <?php endif ?>
 
+<?php
+    $attached = [];
+    foreach ($files as $f) {
+        if (! empty($f['article_id'])) {
+            $attached[(int) $f['article_id']][] = $f;
+        }
+    }
+?>
 <?php foreach ($articles as $a): ?>
     <section class="dept-card <?= (int) $a['is_active'] === 1 ? '' : 'is-off' ?>">
         <form action="/admin/departments/knowledge/<?= (int) $a['id'] ?>" method="post">
@@ -148,6 +156,23 @@
                 <label for="b-<?= (int) $a['id'] ?>">What to tell them</label>
                 <textarea id="b-<?= (int) $a['id'] ?>" name="body" rows="4" maxlength="<?= (int) $limits['body'] ?>" required><?= esc($a['body']) ?></textarea>
             </div>
+            <div class="kb-attached">
+                <?php foreach ($attached[(int) $a['id']] ?? [] as $f): ?>
+                    <a class="kb-attached-file" href="<?= esc(\App\Libraries\KnowledgeFiles::url($f), 'attr') ?>" target="_blank" rel="noopener" title="<?= esc($f['original_name'], 'attr') ?>">
+                        <?php if (\App\Libraries\KnowledgeFiles::isImage($f)): ?>
+                            <img src="<?= esc(\App\Libraries\KnowledgeFiles::url($f), 'attr') ?>" alt="" loading="lazy">
+                        <?php else: ?>
+                            <span class="kb-attached-ext"><?= esc(strtoupper((string) $f['extension'])) ?></span>
+                        <?php endif ?>
+                        <span><?= esc($f['title']) ?></span>
+                    </a>
+                <?php endforeach ?>
+                <label class="btn-chip kb-attach">
+                    <input type="file" name="file" form="ka-<?= (int) $a['id'] ?>" accept=".pdf,.docx,.xlsx,.doc,.xls,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp" onchange="this.closest('label').classList.add('is-busy'); this.form.submit()">
+                    <?= icon('plus', 15) ?> Attach file or image
+                </label>
+                <span class="kb-attached-hint">Sent along whenever the assistant answers with this article</span>
+            </div>
             <div class="card-foot">
                 <label class="kb-choice">
                     <input type="checkbox" name="is_active" value="1" <?= (int) $a['is_active'] === 1 ? 'checked' : '' ?>>
@@ -164,6 +189,12 @@
                     <button type="submit" class="btn btn-sm"><?= icon('check', 15) ?> Save</button>
                 </span>
             </div>
+        </form>
+        <form id="ka-<?= (int) $a['id'] ?>" action="<?= $base ?>/files" method="post" enctype="multipart/form-data" hidden>
+            <?= csrf_field() ?>
+            <input type="hidden" name="ai_use" value="none">
+            <input type="hidden" name="shareable" value="1">
+            <input type="hidden" name="article_id" value="<?= (int) $a['id'] ?>">
         </form>
         <form id="kd-<?= (int) $a['id'] ?>" action="/admin/departments/knowledge/<?= (int) $a['id'] ?>/delete" method="post"
               onsubmit="return confirm('Delete this article?')" hidden>
