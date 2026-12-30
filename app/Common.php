@@ -45,6 +45,64 @@ if (! function_exists('companies')) {
     }
 }
 
+if (! function_exists('company_key')) {
+    function company_key(?string $company, ?string $email = null): ?string
+    {
+        $name = strtolower(trim((string) $company));
+
+        foreach (['kinect' => 'kinect', 'nais' => 'nais', 'covau' => 'covau', 'tpc' => 'tpc', 'echo' => 'echo'] as $needle => $key) {
+            if ($name !== '' && str_contains($name, $needle)) {
+                return $key;
+            }
+        }
+
+        $domain = strtolower(trim((string) substr((string) strrchr((string) $email, '@'), 1)));
+
+        if ($domain === '') {
+            return null;
+        }
+
+        $labels = explode('.', $domain);
+
+        return match (true) {
+            preg_grep('/^kinect/', $labels) !== []   => 'kinect',
+            preg_grep('/^nais/', $labels) !== []     => 'nais',
+            in_array('covau', $labels, true)          => 'covau',
+            preg_grep('/^tpc/', $labels) !== []      => 'tpc',
+            preg_grep('/^echoglobal/', $labels) !== [] => 'echo',
+            default                                   => null,
+        };
+    }
+}
+
+if (! function_exists('company_logo')) {
+    function company_logo(?string $company, ?string $email = null, int $size = 18, bool $decorative = true): string
+    {
+        $key = company_key($company, $email);
+
+        if ($key === null || ! is_file(FCPATH . 'brand/companies/' . $key . '.png')) {
+            return '';
+        }
+
+        $names = ['kinect' => 'Kinect', 'nais' => 'Nais Corp', 'covau' => 'CovaU', 'tpc' => 'TPC Consolidated', 'echo' => 'Echo Global'];
+
+        return '<img class="co-logo" src="' . esc(asset('brand/companies/' . $key . '.png'), 'attr') . '" width="' . $size . '" height="' . $size . '" alt="' . ($decorative ? '' : esc($names[$key], 'attr')) . '" title="' . esc($names[$key], 'attr') . '" loading="lazy" decoding="async">';
+    }
+}
+
+if (! function_exists('company_logos')) {
+    function company_logos(int $size = 28): string
+    {
+        $out = '';
+
+        foreach (['Kinect', 'Nais Corp', 'CovaU', 'TPC Consolidated', 'Echo Global'] as $name) {
+            $out .= company_logo($name, null, $size, false);
+        }
+
+        return $out;
+    }
+}
+
 if (! function_exists('role_label')) {
     function role_label(string $role): string
     {
@@ -244,7 +302,7 @@ if (! function_exists('spot')) {
 
 if (! function_exists('person_chip')) {
 
-    function person_chip(?string $name): string
+    function person_chip(?string $name, ?string $email = null): string
     {
         $name = trim((string) $name);
 
@@ -255,8 +313,9 @@ if (! function_exists('person_chip')) {
         $parts    = preg_split('/\s+/', $name) ?: [$name];
         $initials = strtoupper(mb_substr($parts[0], 0, 1) . (count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : ''));
         $hue      = crc32(strtolower($name)) % 360;
+        $logo     = $email === null ? '' : company_logo(null, $email, 14, false);
 
-        return '<span class="person"><i class="person-dot" style="--h:' . $hue . '" aria-hidden="true">' . esc($initials) . '</i><span>' . esc($name) . '</span></span>';
+        return '<span class="person' . ($logo !== '' ? ' has-co' : '') . '"><i class="person-dot" style="--h:' . $hue . '" aria-hidden="true">' . esc($initials) . '</i>' . $logo . '<span>' . esc($name) . '</span></span>';
     }
 }
 

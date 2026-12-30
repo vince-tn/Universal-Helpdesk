@@ -67,7 +67,7 @@
 
             <div class="user-card">
                 <a class="who" href="/account" title="<?= esc(($user['name'] ?? '') . ' - your account', 'attr') ?>">
-                    <div class="user-avatar"><?= esc(strtoupper(substr($user['name'] ?? '?', 0, 1))) ?></div>
+                    <div class="user-avatar"><?= esc(strtoupper(substr($user['name'] ?? '?', 0, 1))) ?><?= company_logo($user['company'] ?? null, $user['email'] ?? null, 18, false) ?></div>
                     <div class="who-text">
                         <div class="name"><?= esc($user['name'] ?? '') ?></div>
                         <div class="role"><?= esc(role_label((string) ($user['role'] ?? ''))) ?><?= $user['department'] ? ' · ' . esc($user['department']) : '' ?></div>

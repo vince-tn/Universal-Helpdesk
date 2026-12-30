@@ -222,7 +222,7 @@
                         <td><?php if ($showBulk && ! empty($t['can_manage'])): ?><label class="bulk-pick" onclick="event.stopPropagation()"><input type="checkbox" name="ids[]" value="<?= esc($t['id'] ?? '') ?>" form="bulk-form" data-bulk-pick aria-label="Select ticket #<?= esc($t['id'] ?? '') ?>"></label><?php endif ?><a class="ticket-title" href="/tickets/<?= esc($t['id'] ?? '') ?>"><?= esc($f['Request Title'] ?? $f['Title'] ?? 'Untitled') ?></a></td>
                         <td><?= $t['department'] ? '<span class="badge-outline badge-dept">' . dept_icon($t['department'], 13) . esc($t['department']) . '</span>' : '<span class="cell-muted">—</span>' ?></td>
                         <td class="cell-muted col-optional"><?= esc($f['Category'] ?? '') ?></td>
-                        <td class="cell-muted col-optional"><?= person_chip($f['Requester'] ?? '') ?></td>
+                        <td class="cell-muted col-optional"><?= person_chip($f['Requester'] ?? '', (string) ($f['Requester Email'] ?? '')) ?></td>
                         <td><span class="pill <?= priorityPillClass($m['priority']) ?>"><span class="dot"></span><?= esc($m['priority']) ?></span></td>
                         <td><span class="pill <?= statusPillClass($f['Status'] ?? 'New') ?>"><?= esc($f['Status'] ?? 'New') ?></span></td>
                         <td><span class="sla-chip sla-<?= esc(str_replace('_', '-', $m['sla'] ?? 'none')) ?>" title="<?= esc(format_when($m['due_at'] ?? null)) ?>"><?= esc(\App\Libraries\Sla::label($m['sla'] ?? 'none')) ?></span></td>

@@ -18,7 +18,7 @@
         $gear  = RoomModel::equipmentList($r['equipment'] ?? '');
         $html  = '<div class="rg-room">';
         $html .= room_art($r, 30) . '<span class="rg-room-text"><span class="rg-room-name">' . esc($r['name']) . '</span>';
-        $html .= '<span class="rg-room-meta">' . (! empty($r['company']) ? esc($r['company']) . ' · ' : '') . 'Fits ' . (int) $r['capacity'] . ($gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '') . '</span></span>';
+        $html .= '<span class="rg-room-meta">' . (! empty($r['company']) ? company_logo($r['company'], null, 14) . esc($r['company']) . ' · ' : '') . 'Fits ' . (int) $r['capacity'] . ($gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '') . '</span></span>';
         $html .= '<span class="rg-room-foot">';
         if ((int) $r['needs_approval'] === 1) {
             $html .= '<span class="rg-room-tag">Needs approval</span>';

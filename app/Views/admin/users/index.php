@@ -94,7 +94,7 @@
                     data-company="<?= esc(trim((string) ($u['company'] ?? '')) ?: '-', 'attr') ?>"
                     data-status="<?= $active ? 'active' : 'disabled' ?>">
                     <td class="staff-who"><strong><?= esc($u['name']) ?></strong><span><?= esc($u['email']) ?></span></td>
-                    <td class="cell-muted staff-co<?= trim((string) ($u['company'] ?? '')) === '' ? ' is-none' : '' ?>"><?= esc($u['company'] ?? '—') ?></td>
+                    <td class="cell-muted staff-co<?= trim((string) ($u['company'] ?? '')) === '' ? ' is-none' : '' ?>"><?= company_logo($u['company'] ?? null, null, 18) ?><?= esc($u['company'] ?? '—') ?></td>
                     <td class="staff-role">
                         <span class="pill <?= rolePillClass($u['role']) ?>"><?= esc(role_label($u['role'])) ?></span>
                         <?php if (in_array((int) $u['id'], $leaderIds, true)): ?>

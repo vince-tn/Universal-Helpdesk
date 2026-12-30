@@ -50,6 +50,7 @@
                     <a href="/signup" class="btn btn-secondary"><?= icon('user-plus', 16) ?> Sign up</a>
                 </div>
             </div>
+            <div class="auth-companies" aria-label="Companies on this service desk"><?= company_logos(30) ?></div>
 
         </div>
     </div>

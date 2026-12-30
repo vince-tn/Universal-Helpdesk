@@ -68,7 +68,7 @@
         <?= room_art($room, 34) ?>
         <div class="room-info-text">
             <strong><?= esc($room['name']) ?></strong>
-            <span><?= ! empty($room['company']) ? esc($room['company']) . ' · ' : '' ?><?= ! empty($room['location']) ? esc($room['location']) . ' · ' : '' ?>Fits <?= (int) $room['capacity'] ?><?= $gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '' ?></span>
+            <span><?= ! empty($room['company']) ? company_logo($room['company'], null, 14) . esc($room['company']) . ' · ' : '' ?><?= ! empty($room['location']) ? esc($room['location']) . ' · ' : '' ?>Fits <?= (int) $room['capacity'] ?><?= $gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '' ?></span>
         </div>
         <?php if ((int) $room['needs_approval'] === 1): ?>
             <span class="rg-room-tag" title="Bookings here need a supervisor to approve them">Needs approval</span>

@@ -429,7 +429,7 @@
                     <tbody>
                         <?php foreach ($rows as $r): ?>
                             <tr>
-                                <th scope="row"><?= esc($r['name']) ?></th>
+                                <th scope="row"><?= $key === 'company' ? company_logo($r['name'], null, 18) : '' ?><?= esc($r['name']) ?></th>
                                 <td class="dash-cell-bar"><span class="dash-mini"><span style="width:<?= max(3, round($r['tickets'] / $rowMax * 100)) ?>%"></span></span><b><?= $r['tickets'] ?></b></td>
                                 <td class="num"><?= $r['open'] ?></td>
                                 <td class="num"><?= $r['resolved'] ?></td>

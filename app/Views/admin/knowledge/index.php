@@ -307,7 +307,7 @@
                         <?php if ($f['ai_use'] === 'learn'): ?><span class="kb-tag"><?= icon('sparkle', 12) ?> Learns</span><?php endif ?>
                         <?php if ($f['ai_use'] === 'rules'): ?><span class="kb-tag"><?= icon('shield', 12) ?> Rules</span><?php endif ?>
                         <?php if (($f['audience'] ?? '') === 'staff'): ?><span class="kb-tag"><?= icon('shield', 12) ?> Staff only</span><?php endif ?>
-                        <?php if (! empty($f['company'])): ?><span class="kb-tag"><?= esc($f['company']) ?></span><?php endif ?>
+                        <?php if (! empty($f['company'])): ?><span class="kb-tag"><?= company_logo($f['company'], null, 14) ?><?= esc($f['company']) ?></span><?php endif ?>
                         <?php if ((int) $f['shareable'] === 1): ?><span class="kb-tag is-share"><?= icon('send', 12) ?> Sent on request</span><?php endif ?>
                     </span>
                     <span class="kb-file-note"><?= $failed ? icon('flag', 13) . ' ' : '' ?><?= esc((string) ($f['read_note'] ?? '')) ?></span>

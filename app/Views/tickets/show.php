@@ -311,7 +311,7 @@
                 <p class="team-notes-lead">Staff-only articles that match this ticket. The assistant never shows these to the requester.</p>
                 <?php foreach ($teamNotes as $n): ?>
                     <details class="team-note">
-                        <summary><?= esc($n['title']) ?><?php if (! empty($n['company'])): ?> <span class="badge-outline"><?= esc($n['company']) ?></span><?php endif ?></summary>
+                        <summary><?= esc($n['title']) ?><?php if (! empty($n['company'])): ?> <span class="badge-outline"><?= company_logo($n['company'], null, 14) ?><?= esc($n['company']) ?></span><?php endif ?></summary>
                         <div class="team-note-body"><?= nl2br(esc((new \App\Libraries\KnowledgeBase())->excerpt($n))) ?></div>
                     </details>
                 <?php endforeach ?>
@@ -413,7 +413,7 @@
             <div class="side-panel">
                 <h3><?= icon('users', 15) ?> People</h3>
                 <ul class="people-list">
-                    <li><span class="k">Requester</span> <span class="v"><?= esc($f['Requester'] ?? '') ?></span></li>
+                    <li><span class="k">Requester</span> <span class="v"><?= company_logo(null, (string) ($f['Requester Email'] ?? ''), 16, false) ?><?= esc($f['Requester'] ?? '') ?></span></li>
                     <?php if (! empty($f['Requested For'])): ?>
                         <li><span class="k">Requested for</span> <span class="v"><?= esc($requestedFor['name'] ?? $f['Requested For']) ?></span></li>
                     <?php endif ?>
