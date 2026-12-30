@@ -9,6 +9,6 @@
         My bookings<?php if (! empty($pending)): ?> <span class="nav-badge"><?= (int) $pending ?></span><?php endif ?>
     </a>
     <?php if (! empty($isSuper)): ?>
-        <a href="/rooms/manage" class="<?= $tab === 'manage' ? 'is-on' : '' ?>">Manage rooms</a>
+        <a href="/rooms/manage" class="<?= $tab === 'manage' ? 'is-on' : '' ?>">Manage<span class="rt-more"> rooms</span></a>
     <?php endif ?>
 </nav>

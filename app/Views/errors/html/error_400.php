@@ -1,3 +1,16 @@
+<?php
+$level = ob_get_level();
+
+try {
+    echo view('errors/html/_lost', ['code' => 400, 'message' => $message ?? '']);
+
+    return;
+} catch (\Throwable $e) {
+    while (ob_get_level() > $level) {
+        ob_end_clean();
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
