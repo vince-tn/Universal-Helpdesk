@@ -480,7 +480,7 @@ if (! function_exists('theme_toggle_script')) {
                 try { localStorage.setItem('uhd-theme', next); } catch (e) {}
             }
             document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
-                b.addEventListener('click', flip);
+                b.addEventListener('click', function (e) { flip(); if (e.detail > 0) b.blur(); });
             });
             document.querySelectorAll('[data-sidebar-toggle]').forEach(function (b) {
                 function sync() {

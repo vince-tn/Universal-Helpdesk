@@ -1996,3 +1996,4 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .password-actions .btn { margin: 0; }
 @media (max-width: 760px) { .password-actions .btn { flex: 1 1 100%; justify-content: center; } }
 [data-theme="dark"] .user-avatar .co-logo, [data-theme="dark"] .person.has-co .co-logo { background: var(--surface); }
+.user-actions :where(button):focus-visible, .sidebar-toggle:focus-visible, .auth-theme:focus-visible { outline-offset: -3px; }
