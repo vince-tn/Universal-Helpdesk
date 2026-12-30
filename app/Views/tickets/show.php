@@ -129,9 +129,9 @@
                 <?php endif ?>
             </div>
             <div class="ai-tags-grid">
-                <div><span class="k">Handled by</span><span class="v"><?= esc($ownerLabel) ?> <span class="by-user"><?= esc($ownerNote) ?></span></span></div>
+                <div class="is-wide"><span class="k">Handled by</span><span class="v"><?= esc($ownerLabel) ?> <span class="by-user"><?= esc($ownerNote) ?></span></span></div>
                 <?php if (! empty($f['Routing Reason'])): ?>
-                    <div><span class="k">Why</span><span class="v"><?= esc($f['Routing Reason']) ?></span></div>
+                    <div class="is-wide"><span class="k">Why</span><span class="v"><?= esc($f['Routing Reason']) ?></span></div>
                 <?php endif ?>
                 <div><span class="k">Category</span><span class="v"><?= esc($f['Category'] ?? 'Not set') ?></span></div>
                 <div><span class="k">Assigned</span><span class="v"><?= $assignedTo ? esc($assignedTo['name']) : 'Unassigned' ?></span></div>
@@ -204,11 +204,11 @@
                             <details class="menu kb-attach" data-kb-attach>
                                 <summary class="btn btn-secondary btn-sm"><?= icon('book', 14) ?> <span data-kb-label>Attach document</span> <?= icon('chevron-down', 12) ?></summary>
                                 <div class="menu-pop kb-attach-pop">
-                                    <?php foreach ($kbFiles as $f): ?>
+                                    <?php foreach ($kbFiles as $kbFile): ?>
                                         <label class="kb-attach-opt">
-                                            <input type="checkbox" name="kb_files[]" value="<?= (int) $f['id'] ?>">
-                                            <span><?= esc($f['title']) ?></span>
-                                            <small><?= esc(\App\Libraries\KnowledgeFiles::typeLabel((string) $f['extension'])) ?></small>
+                                            <input type="checkbox" name="kb_files[]" value="<?= (int) $kbFile['id'] ?>">
+                                            <span><?= esc($kbFile['title']) ?></span>
+                                            <small><?= esc(\App\Libraries\KnowledgeFiles::typeLabel((string) $kbFile['extension'])) ?></small>
                                         </label>
                                     <?php endforeach ?>
                                 </div>

@@ -40,7 +40,7 @@
                         <input type="email" id="email" name="email" value="<?= esc(old('email')) ?>" required autocomplete="email">
                         <div class="field-hint">
                             <?php if (! empty($domainCheck)): ?>
-                                Your company address (<?= esc($domainHint ?? '') ?>), or a partner agency address IT has approved. We'll email a code to confirm it's yours.
+                                Your company address (<?= esc($domainHint ?? '') ?>). We'll email a code to confirm it's yours.
                             <?php else: ?>
                                 We'll email a one-time code to confirm this address is yours.
                             <?php endif ?>

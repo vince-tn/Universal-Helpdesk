@@ -64,12 +64,12 @@
                         ?>
                         <tr>
                             <td><span class="pill pill-priority-<?= esc(strtolower($p['priority'])) ?>"><?= esc($p['priority']) ?></span></td>
-                            <td>
+                            <td data-label="First response (hours)">
                                 <input type="text" inputmode="decimal" class="sla-hours" name="sla[<?= $pid ?>][response]" value="<?= esc($resp) ?>"
                                        aria-label="<?= esc($category . ' ' . $p['priority'] . ' first response in hours') ?>" required>
                                 <span class="field-hint">Now <?= esc(\App\Libraries\Sla::minutesLabel((int) $p['response_minutes'])) ?></span>
                             </td>
-                            <td>
+                            <td data-label="Resolution (hours)">
                                 <input type="text" inputmode="decimal" class="sla-hours" name="sla[<?= $pid ?>][resolution]" value="<?= esc($res) ?>"
                                        aria-label="<?= esc($category . ' ' . $p['priority'] . ' resolution in hours') ?>" required>
                                 <span class="field-hint">Now <?= esc(\App\Libraries\Sla::minutesLabel((int) $p['resolution_minutes'])) ?></span>

@@ -35,7 +35,7 @@
                     <?php if ($c['revision_id'] !== null): ?>
                         <span class="badge-outline">version <?= (int) $c['revision_id'] ?></span>
                     <?php endif ?>
-                    <span class="field-hint"><?= esc($c['created_at']) ?></span>
+                    <span class="field-hint"><?= esc(format_when($c['created_at'])) ?></span>
                 </li>
             <?php endforeach ?>
         </ul>
@@ -57,7 +57,7 @@
             <span class="badge-outline">version <?= (int) $rev['id'] ?></span>
             <span class="badge-kind <?= $rev['action'] === 'deleted' ? 'badge-kind-handoff' : 'badge-kind-acknowledge' ?>"><?= esc($rev['action']) ?></span>
             <?php if ((int) $rev['is_active'] !== 1): ?><span class="badge-outline">not in use</span><?php endif ?>
-            <span class="field-hint"><?= esc($rev['changed_by_name']) ?> &middot; <?= esc($rev['created_at']) ?></span>
+            <span class="field-hint"><?= esc($rev['changed_by_name']) ?>, <?= esc(format_when($rev['created_at'])) ?></span>
         </div>
         <div class="field">
             <label>Title</label>

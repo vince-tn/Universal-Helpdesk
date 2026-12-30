@@ -127,8 +127,8 @@
                         <div class="field">
                             <label for="am-<?= $id ?>">New tickets go to</label>
                             <select id="am-<?= $id ?>" name="dept[<?= $id ?>][assignment_mode]" data-assign-mode>
-                                <option value="none" <?= $mode === 'none' ? 'selected' : '' ?>>Nobody, the team picks them up</option>
-                                <option value="round_robin" <?= $mode === 'round_robin' ? 'selected' : '' ?>>Next agent, fewest open tickets first</option>
+                                <option value="none" <?= $mode === 'none' ? 'selected' : '' ?>>Nobody, team picks up</option>
+                                <option value="round_robin" <?= $mode === 'round_robin' ? 'selected' : '' ?>>Least busy agent</option>
                                 <option value="default_person" <?= $mode === 'default_person' ? 'selected' : '' ?>>One default person</option>
                             </select>
                         </div>
@@ -144,8 +144,8 @@
                         <div class="field">
                             <label for="ai-<?= $id ?>"><?= icon('cpu', 14) ?> AI reads tickets with</label>
                             <select id="ai-<?= $id ?>" name="dept[<?= $id ?>][allow_cloud_ai]">
-                                <option value="1" <?= (int) ($d['allow_cloud_ai'] ?? 1) === 1 ? 'selected' : '' ?>>Local model, cloud if needed</option>
-                                <option value="0" <?= (int) ($d['allow_cloud_ai'] ?? 1) === 0 ? 'selected' : '' ?>>Local model only (private)</option>
+                                <option value="1" <?= (int) ($d['allow_cloud_ai'] ?? 1) === 1 ? 'selected' : '' ?>>Local, cloud if needed</option>
+                                <option value="0" <?= (int) ($d['allow_cloud_ai'] ?? 1) === 0 ? 'selected' : '' ?>>Local only, private</option>
                             </select>
                         </div>
                     </div>
