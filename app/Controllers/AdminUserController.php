@@ -44,7 +44,8 @@ class AdminUserController extends BaseController
         $email      = trim((string) $this->request->getPost('email'));
         $password   = (string) $this->request->getPost('password');
         $role       = (string) $this->request->getPost('role');
-        $department = $this->request->getPost('department') ?: null;
+        $managed    = $this->pickedDepartments();
+        $department = $role === UserModel::ROLE_SUPERVISOR ? ($managed[0] ?? null) : ($this->request->getPost('department') ?: null);
 
         $allowedRoles = UserModel::ROLES;
 
@@ -59,7 +60,7 @@ class AdminUserController extends BaseController
         }
 
         if (in_array($role, [UserModel::ROLE_AGENT, UserModel::ROLE_TEAM_LEADER, UserModel::ROLE_SUPERVISOR], true) && ! in_array($department, departments(), true)) {
-            return redirect()->back()->withInput()->with('error', 'Please choose a department for this role.');
+            return redirect()->back()->withInput()->with('error', $role === UserModel::ROLE_SUPERVISOR ? 'Please pick at least one department.' : 'Please choose a department for this role.');
         }
 
         if ($this->userModel->findByEmail($email) !== null) {
@@ -79,6 +80,10 @@ class AdminUserController extends BaseController
             'is_active'          => 1,
             'must_change_password' => 1,
         ]);
+
+        if ($role === UserModel::ROLE_SUPERVISOR) {
+            $this->syncManaged((int) $this->userModel->getInsertID(), $managed);
+        }
 
         return redirect()->to('/admin/users')->with('success', "Account for {$name} created.");
     }
@@ -101,7 +106,14 @@ class AdminUserController extends BaseController
             $byDept[$r['dept']][] = ['id' => (int) $r['id'], 'name' => $r['name']];
         }
 
+        $managed = array_column(db_connect()->table('departments')->select('name')->where('supervisor_id', $id)->get()->getResultArray(), 'name');
+
+        if ((string) ($user['department'] ?? '') !== '' && ! in_array($user['department'], $managed, true)) {
+            array_unshift($managed, $user['department']);
+        }
+
         return view('admin/users/edit', [
+            'managed'     => old('departments') ?? $managed,
             'editUser'    => $user,
             'deptRoles'   => $byDept,
             'mfaEnabled'  => (new \App\Libraries\Mfa())->isEnabled($user),
@@ -119,7 +131,8 @@ class AdminUserController extends BaseController
 
         $name       = trim((string) $this->request->getPost('name'));
         $role       = (string) $this->request->getPost('role');
-        $department = $this->request->getPost('department') ?: null;
+        $managed    = $this->pickedDepartments();
+        $department = $role === UserModel::ROLE_SUPERVISOR ? ($managed[0] ?? null) : ($this->request->getPost('department') ?: null);
         $isActive   = $this->request->getPost('is_active') ? 1 : 0;
         $password   = (string) $this->request->getPost('password');
         $endsOn     = trim((string) $this->request->getPost('expires_on'));
@@ -145,7 +158,7 @@ class AdminUserController extends BaseController
         }
 
         if (in_array($role, [UserModel::ROLE_AGENT, UserModel::ROLE_TEAM_LEADER, UserModel::ROLE_SUPERVISOR], true) && ! in_array($department, departments(), true)) {
-            return redirect()->back()->withInput()->with('error', 'Please choose a department for this agent.');
+            return redirect()->back()->withInput()->with('error', $role === UserModel::ROLE_SUPERVISOR ? 'Please pick at least one department.' : 'Please choose a department for this person.');
         }
 
         $losesSuperadmin = $user['role'] === UserModel::ROLE_SUPERADMIN
@@ -192,12 +205,42 @@ class AdminUserController extends BaseController
             : null;
 
         $this->userModel->update($id, $data);
+        $this->syncManaged($id, $role === UserModel::ROLE_SUPERVISOR ? $managed : []);
 
         if ($password !== '') {
             \App\Libraries\Activity::audit('password_set', $self ? 'set own password' : 'set a temporary password for ' . $user['email']);
         }
 
         return redirect()->to('/admin/users')->with('success', "Account for {$name} updated." . ($password !== '' && ! $self ? ' They must choose a new password at their next sign in.' : ''));
+    }
+
+    private function pickedDepartments(): array
+    {
+        $valid = departments();
+
+        return array_values(array_unique(array_filter(
+            array_map(static fn ($d) => trim((string) $d), (array) $this->request->getPost('departments')),
+            static fn ($d) => in_array($d, $valid, true)
+        )));
+    }
+
+    private function syncManaged(int $userId, array $names): void
+    {
+        if ($userId <= 0) {
+            return;
+        }
+
+        $table = db_connect()->table('departments');
+        $clear = $table->where('supervisor_id', $userId);
+
+        if ($names !== []) {
+            $clear->whereNotIn('name', $names);
+        }
+        $clear->update(['supervisor_id' => null]);
+
+        if ($names !== []) {
+            db_connect()->table('departments')->whereIn('name', $names)->update(['supervisor_id' => $userId]);
+        }
     }
 
     private function knowledgeFlag(string $role): int

@@ -430,12 +430,12 @@
                         <?php foreach ($rows as $r): ?>
                             <tr>
                                 <th scope="row"><?= $key === 'company' ? company_logo($r['name'], null, 18) : '' ?><?= esc($r['name']) ?></th>
-                                <td class="dash-cell-bar"><span class="dash-mini"><span style="width:<?= max(3, round($r['tickets'] / $rowMax * 100)) ?>%"></span></span><b><?= $r['tickets'] ?></b></td>
-                                <td class="num"><?= $r['open'] ?></td>
-                                <td class="num"><?= $r['resolved'] ?></td>
-                                <td class="num"><?= esc($r['avgFirst'] === null ? '–' : format_duration($r['avgFirst'])) ?></td>
-                                <td class="num"><?= esc($r['avgRes'] === null ? '–' : format_duration($r['avgRes'])) ?></td>
-                                <td class="num"><?= $r['slaMet'] === null ? '–' : esc($pct($r['slaMet'])) ?></td>
+                                <td class="dash-cell-bar" data-label="Tickets"><span class="dash-mini"><span style="width:<?= max(3, round($r['tickets'] / $rowMax * 100)) ?>%"></span></span><b><?= $r['tickets'] ?></b></td>
+                                <td class="num" data-label="Open"><?= $r['open'] ?></td>
+                                <td class="num" data-label="Resolved"><?= $r['resolved'] ?></td>
+                                <td class="num" data-label="Avg first response"><?= esc($r['avgFirst'] === null ? '–' : format_duration($r['avgFirst'])) ?></td>
+                                <td class="num" data-label="Avg resolution"><?= esc($r['avgRes'] === null ? '–' : format_duration($r['avgRes'])) ?></td>
+                                <td class="num" data-label="SLA met"><?= $r['slaMet'] === null ? '–' : esc($pct($r['slaMet'])) ?></td>
                             </tr>
                         <?php endforeach ?>
                     </tbody>

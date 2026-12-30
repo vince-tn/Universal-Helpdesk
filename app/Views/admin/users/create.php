@@ -48,7 +48,7 @@
 
         <div class="form-group">
             <label for="role">Role</label>
-            <select id="role" name="role" onchange="document.getElementById('dept-group').style.display = ['agent','team_leader','supervisor'].indexOf(this.value) !== -1 ? 'block' : 'none'">
+            <select id="role" name="role">
                 <option value="requester" <?= old('role') === 'requester' ? 'selected' : '' ?>><?= role_label('requester') ?></option>
                 <option value="agent" <?= old('role') === 'agent' ? 'selected' : '' ?>><?= role_label('agent') ?></option>
                 <option value="team_leader" <?= old('role') === 'team_leader' ? 'selected' : '' ?>><?= role_label('team_leader') ?></option>
@@ -57,25 +57,32 @@
             </select>
         </div>
 
-        <div class="form-group" id="dept-group" style="display:none">
-            <label for="department">Department</label>
-            <select id="department" name="department">
-                <option value="">Select a department...</option>
-                <?php foreach (departments() as $dept): ?>
-                    <option value="<?= esc($dept) ?>"><?= esc($dept) ?></option>
-                <?php endforeach ?>
-            </select>
-        </div>
+        <?= view('admin/users/_departments', ['kind' => (string) old('role'), 'single' => (string) old('department'), 'picked' => (array) old('departments')]) ?>
 
 
-        <div class="form-group checkbox-row">
+        <div class="form-group checkbox-row" id="knowledge-row" <?= old('role') === 'agent' ? '' : 'hidden' ?>>
             <input type="checkbox" id="can_edit_knowledge" name="can_edit_knowledge" value="1" <?= old('can_edit_knowledge') ? 'checked' : '' ?>>
-            <label for="can_edit_knowledge">May edit their department's AI knowledge</label>
+            <label for="can_edit_knowledge">Can edit their department's AI knowledge</label>
         </div>
-        <div class="field-hint">Only adds anything for an agent. Operational managers and team leaders already edit the guides for the departments they run.</div>
 
         <button type="submit" class="btn"><?= icon('check', 16) ?> Create account</button>
     </form>
 </div>
+<script>
+(function () {
+    var kind = document.getElementById('role');
+    if (!kind) return;
+    function sync() {
+        var v = kind.value;
+        var show = function (id, on) { var el = document.getElementById(id); if (el) el.hidden = !on; };
+        show('dept-group', v === 'agent' || v === 'team_leader');
+        show('depts-group', v === 'supervisor');
+        show('role-group', v === 'agent' || v === 'team_leader');
+        show('knowledge-row', v === 'agent');
+    }
+    kind.addEventListener('change', sync);
+    sync();
+})();
+</script>
 
 <?= $this->endSection() ?>

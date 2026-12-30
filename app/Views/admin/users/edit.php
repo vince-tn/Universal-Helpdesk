@@ -52,7 +52,7 @@
 
         <div class="form-group">
             <label for="role">Role</label>
-            <select id="role" name="role" onchange="document.getElementById('dept-group').style.display = ['agent','team_leader','supervisor'].indexOf(this.value) !== -1 ? 'block' : 'none'">
+            <select id="role" name="role">
                 <option value="requester" <?= ($editUser['role'] ?? '') === 'requester' ? 'selected' : '' ?>><?= role_label('requester') ?></option>
                 <option value="agent" <?= ($editUser['role'] ?? '') === 'agent' ? 'selected' : '' ?>><?= role_label('agent') ?></option>
                 <option value="team_leader" <?= ($editUser['role'] ?? '') === 'team_leader' ? 'selected' : '' ?>><?= role_label('team_leader') ?></option>
@@ -61,30 +61,20 @@
             </select>
         </div>
 
-        <div class="form-group" id="dept-group" style="display:<?= in_array($editUser['role'], ['agent','team_leader','supervisor'], true) ? 'block' : 'none' ?>">
-            <label for="department">Department</label>
-            <select id="department" name="department">
-                <option value="">Select a department...</option>
-                <?php foreach (departments() as $dept): ?>
-                    <option value="<?= esc($dept) ?>" <?= $editUser['department'] === $dept ? 'selected' : '' ?>><?= esc($dept) ?></option>
-                <?php endforeach ?>
-            </select>
-        </div>
+        <?= view('admin/users/_departments', ['kind' => (string) $editUser['role'], 'single' => (string) ($editUser['department'] ?? ''), 'picked' => $managed ?? []]) ?>
 
-        <div class="form-group" id="role-group" style="display:<?= in_array($editUser['role'], ['agent','team_leader'], true) ? 'block' : 'none' ?>">
+        <div class="form-group" id="role-group" <?= in_array($editUser['role'], ['agent','team_leader'], true) ? '' : 'hidden' ?>>
             <label for="department_role_id">Role in department</label>
             <select id="department_role_id" name="department_role_id" data-selected="<?= (int) ($editUser['department_role_id'] ?? 0) ?>">
                 <option value="">No specific role</option>
             </select>
-            <div class="field-hint">Optional. The job title within that department.</div>
         </div>
 
 
-        <div class="form-group checkbox-row">
+        <div class="form-group checkbox-row" id="knowledge-row" <?= $editUser['role'] === 'agent' ? '' : 'hidden' ?>>
             <input type="checkbox" id="can_edit_knowledge" name="can_edit_knowledge" value="1" <?= (int) ($editUser['can_edit_knowledge'] ?? 0) === 1 ? 'checked' : '' ?>>
-            <label for="can_edit_knowledge">May edit their department's AI knowledge</label>
+            <label for="can_edit_knowledge">Can edit their department's AI knowledge</label>
         </div>
-        <div class="field-hint">Only adds anything for an agent. Operational managers and team leaders already edit the guides for the departments they run.</div>
 
         <div class="form-group checkbox-row">
             <input type="checkbox" id="is_active" name="is_active" value="1" <?= (int) $editUser['is_active'] === 1 ? 'checked' : '' ?>>
@@ -120,7 +110,6 @@ window.UHD_DEPT_ROLES = <?= json_encode($deptRoles ?? [], JSON_HEX_TAG | JSON_HE
             if (String(r.id) === String(want)) o.selected = true;
             role.appendChild(o);
         });
-        if (group) group.style.display = ['agent','team_leader'].indexOf(kind.value) !== -1 ? 'block' : 'none';
     }
 
     dept.addEventListener('change', function () { role.setAttribute('data-selected', ''); fill(); });
@@ -129,6 +118,23 @@ window.UHD_DEPT_ROLES = <?= json_encode($deptRoles ?? [], JSON_HEX_TAG | JSON_HE
 })();
 </script>
 </div>
+
+<script>
+(function () {
+    var kind = document.getElementById('role');
+    if (!kind) return;
+    function sync() {
+        var v = kind.value;
+        var show = function (id, on) { var el = document.getElementById(id); if (el) el.hidden = !on; };
+        show('dept-group', v === 'agent' || v === 'team_leader');
+        show('depts-group', v === 'supervisor');
+        show('role-group', v === 'agent' || v === 'team_leader');
+        show('knowledge-row', v === 'agent');
+    }
+    kind.addEventListener('change', sync);
+    sync();
+})();
+</script>
 
 <div class="form-card narrow mfa-card">
     <h2 class="section-title"><?= icon('shield', 16) ?> Two-step sign-in</h2>
