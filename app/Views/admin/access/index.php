@@ -36,7 +36,7 @@
         <div class="dept-grid">
             <div class="field">
                 <label for="access-value">Domain or email address</label>
-                <input type="text" id="access-value" name="value" maxlength="255" value="<?= esc(old('value')) ?>" placeholder="partneragency.com.au  or  jane@partneragency.com" required>
+                <input type="text" id="access-value" name="value" maxlength="255" value="<?= esc(old('value')) ?>" placeholder="agency.com.au or jane@agency.com" required>
             </div>
             <div class="field">
                 <label for="access-label">Agency or note <span class="cell-muted">(optional)</span></label>
@@ -56,11 +56,11 @@
 <?php if ($entries === []): ?>
     <div class="empty-state">
         <?= spot('people') ?>
-        <div>Nobody extra yet - only the company domains can sign up.</div>
+        <div><?= $companyDomains === [] ? 'Nobody extra yet.' : 'Nobody extra yet - only the company domains can sign up.' ?></div>
     </div>
 <?php else: ?>
     <div class="card">
-        <table>
+        <table class="access-table">
             <thead>
                 <tr>
                     <th>Who</th>
@@ -76,8 +76,8 @@
                     <tr>
                         <td><strong><?= esc(($isDomain ? '@' : '') . $entry['value']) ?></strong></td>
                         <td><span class="badge-outline"><?= $isDomain ? 'Whole domain' : 'One person' ?></span></td>
-                        <td class="cell-muted"><?= esc($entry['label'] ?? '—') ?></td>
-                        <td class="cell-muted"><?= esc(date('j M Y', strtotime((string) ($entry['created_at'] ?? 'now')))) ?></td>
+                        <td class="cell-muted<?= ($entry['label'] ?? '') === '' ? ' is-empty' : '' ?>"><?= esc($entry['label'] ?? '—') ?></td>
+                        <td class="cell-muted" data-label="Added"><?= esc(date('j M Y', strtotime((string) ($entry['created_at'] ?? 'now')))) ?></td>
                         <td>
                             <form action="/admin/access/<?= (int) $entry['id'] ?>/delete" method="post"
                                   onsubmit="return confirm('Stop new sign-ups from <?= esc(($isDomain ? '@' : '') . $entry['value'], 'js') ?>? Existing accounts are not affected.');">
