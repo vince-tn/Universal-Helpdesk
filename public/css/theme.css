@@ -2436,6 +2436,11 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .notif-body > .notif-text:first-child { color: var(--ink); }
 .notif.is-unread .notif-body > .notif-text:first-child { font-weight: 600; }
 .notif.is-unread .notif-dot { background: var(--accent); }
+select:disabled { background-color: var(--paper-tint); color: var(--ink-3); box-shadow: none; cursor: not-allowed; }
+.mfa-manage .form-group { max-width: 320px; margin-bottom: 14px; }
+.mfa-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mfa-card .mfa-actions .btn { margin: 0; }
+.mfa-card > .field-hint { margin-top: 14px; }
 
 @media (max-width: 760px) {
   .page-actions .room-tabs { width: 100%; }
@@ -2462,6 +2467,9 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .notif { gap: 10px; padding: 14px 16px; }
   .notif-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .notif-time { font-size: 12px; }
+  .form-grid { row-gap: 0; }
+  .mfa-manage .form-group { max-width: none; }
+  .mfa-actions .btn { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 420px) {
   .room-tabs .rt-more { display: none; }

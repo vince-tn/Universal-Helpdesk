@@ -35,7 +35,7 @@
             <div class="form-group span-2">
                 <label class="checkbox-row">
                     <input type="checkbox" name="notify_email" value="1" <?= (int) ($account['notify_email'] ?? 1) === 1 ? 'checked' : '' ?>>
-                    Email me when a ticket I raised or handle is created, assigned, answered, changes status, needs approval or is close to its SLA
+                    Email me updates on tickets I raised or handle
                 </label>
                 <div class="field-hint">In-app notifications always stay on.</div>
             </div>
@@ -53,24 +53,19 @@
     <h2 class="section-title"><?= icon('shield', 16) ?> Two-step sign-in</h2>
     <?php if ($mfaEnabled): ?>
         <p>On. Password sign ins also ask for a code from your authenticator app. <?= (int) $mfaCodes ?> recovery code<?= (int) $mfaCodes === 1 ? '' : 's' ?> left.</p>
-        <div class="form-grid">
-            <form action="/account/mfa/recovery" method="post" class="form-group">
-                <?= csrf_field() ?>
-                <label for="mfa-code-recovery">Current code from your app</label>
-                <input type="text" id="mfa-code-recovery" name="code" class="mfa-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
-                <div class="field-hint">Makes 10 new recovery codes and cancels the old ones.</div>
-                <button type="submit" class="btn btn-secondary"><?= icon('lock', 16) ?> New recovery codes</button>
-            </form>
-            <?php if (! $mfaRequired): ?>
-                <form action="/account/mfa/disable" method="post" class="form-group">
-                    <?= csrf_field() ?>
-                    <label for="mfa-code-disable">Current code from your app</label>
-                    <input type="text" id="mfa-code-disable" name="code" class="mfa-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
-                    <div class="field-hint">Your password alone will sign you in again.</div>
-                    <button type="submit" class="btn btn-secondary"><?= icon('flag', 16) ?> Turn off</button>
-                </form>
-            <?php endif ?>
-        </div>
+        <form action="/account/mfa/recovery" method="post" class="mfa-manage">
+            <?= csrf_field() ?>
+            <div class="form-group">
+                <label for="mfa-code">Current code from your app</label>
+                <input type="text" id="mfa-code" name="code" class="mfa-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+            </div>
+            <div class="mfa-actions">
+                <button type="submit" class="btn btn-secondary"><?= icon('lock', 16) ?> Replace recovery codes</button>
+                <?php if (! $mfaRequired): ?>
+                    <button type="submit" formaction="/account/mfa/disable" class="btn btn-secondary"><?= icon('flag', 16) ?> Turn off</button>
+                <?php endif ?>
+            </div>
+        </form>
     <?php else: ?>
         <p>Off. Add a code from your phone so a stolen password is not enough to get in.</p>
         <a href="/account/mfa/setup" class="btn"><?= icon('shield', 16) ?> Set up two-step sign-in</a>
