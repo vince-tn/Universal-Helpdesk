@@ -257,6 +257,7 @@ if (! function_exists('palette_for')) {
         return match (true) {
             in_array('echoglobal', $labels, true) => 'echo',
             in_array('naiscorp', $labels, true)   => 'nais',
+            preg_grep('/^kinect/', $labels) !== [] => 'kinect',
             default                               => 'covau',
         };
     }
@@ -433,6 +434,7 @@ if (! function_exists('theme_head')) {
             'covau' => asset('favicon-covau.svg'),
             'echo'  => asset('favicon-echo.svg'),
             'nais'  => asset('favicon-nais.svg'),
+            'kinect' => asset('favicon-kinect.svg'),
         ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
         $icon = $b->icon !== ''
             ? '<link rel="icon" type="image/png" href="' . esc(asset($b->icon), 'attr') . '">'
@@ -455,7 +457,7 @@ if (! function_exists('theme_head')) {
                 if (p) { localStorage.setItem('uhd-palette', p); } else { p = localStorage.getItem('uhd-palette'); }
                 if (localStorage.getItem('uhd-sidebar') === 'collapsed') { el.setAttribute('data-sidebar', 'collapsed'); }
             } catch (e) {}
-            if (['covau', 'echo', 'nais'].indexOf(p) < 0) { p = 'covau'; }
+            if (['covau', 'echo', 'nais', 'kinect'].indexOf(p) < 0) { p = 'covau'; }
             el.setAttribute('data-palette', p);
             var icons = {$icons};
             var fav = document.getElementById('uhd-favicon');
