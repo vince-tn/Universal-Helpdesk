@@ -20,8 +20,15 @@
                 . '</a>';
         };
     ?>
+    <?php $unread = unread_notifications(); ?>
+    <header class="m-top">
+        <button type="button" class="m-burger" data-drawer-open aria-label="Open menu" aria-controls="app-sidebar" aria-expanded="false"><?= icon('menu', 22) ?></button>
+        <a class="m-brand" href="/tickets"><?= brand_lockup(26) ?></a>
+        <?= theme_toggle('m-theme') ?>
+    </header>
+    <div class="m-scrim" data-drawer-close hidden></div>
     <div class="app-shell">
-        <aside class="sidebar">
+        <aside class="sidebar" id="app-sidebar">
             <div class="sidebar-head">
                 <a class="brand" href="/tickets" title="<?= esc(brand_name(), 'attr') ?>">
                     <?= brand_lockup(30) ?>
@@ -39,7 +46,6 @@
                 <?= $link('/tickets/new', 'plus', 'New Ticket', $here === 'tickets/new') ?>
                 <?= $link('/rooms', 'building', 'Room bookings', str_starts_with($here, 'rooms')) ?>
 
-                <?php $unread = unread_notifications(); ?>
                 <?= $link('/notifications', 'mail', 'Notifications', $here === 'notifications', $unread > 0 ? '<span class="nav-badge">' . ($unread > 99 ? '99+' : $unread) . '</span>' : '') ?>
 
                 <?php if ($user['role'] === 'superadmin'): ?>
@@ -90,6 +96,13 @@
             <?= $this->renderSection('content') ?>
         </main>
     </div>
+    <nav class="m-bar" aria-label="Quick links">
+        <a href="/tickets" class="<?= $here === 'tickets' ? 'active' : '' ?>"><?= icon('dashboard', 20) ?><span><?= $user['role'] === 'requester' ? 'Tickets' : 'Home' ?></span></a>
+        <a href="/rooms" class="<?= str_starts_with($here, 'rooms') ? 'active' : '' ?>"><?= icon('building', 20) ?><span>Rooms</span></a>
+        <a href="/tickets/new" class="m-new <?= $here === 'tickets/new' ? 'active' : '' ?>" aria-label="New ticket"><span class="m-new-btn"><?= icon('plus', 24) ?></span><span>New</span></a>
+        <a href="/notifications" class="<?= $here === 'notifications' ? 'active' : '' ?>"><?= icon('mail', 20) ?><span>Alerts</span><?= $unread > 0 ? '<b class="m-badge">' . ($unread > 99 ? '99+' : $unread) . '</b>' : '' ?></a>
+        <a href="/account" class="<?= str_starts_with($here, 'account') ? 'active' : '' ?>"><?= icon('user', 20) ?><span>Account</span></a>
+    </nav>
     <?= theme_toggle_script() ?>
     <script>
     (function () {
@@ -98,6 +111,18 @@
         }
         document.addEventListener('click', function (e) { closeMenus(e.target.closest ? e.target.closest('details.menu') : null); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(null); });
+        var root = document.documentElement;
+        var burger = document.querySelector('[data-drawer-open]');
+        var scrim = document.querySelector('.m-scrim');
+        function drawer(open) {
+            if (open) { root.setAttribute('data-drawer', 'open'); } else { root.removeAttribute('data-drawer'); }
+            if (burger) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+            if (scrim) { scrim.hidden = !open; }
+        }
+        if (burger) { burger.addEventListener('click', function () { drawer(root.getAttribute('data-drawer') !== 'open'); }); }
+        if (scrim) { scrim.addEventListener('click', function () { drawer(false); }); }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.getAttribute('data-drawer') === 'open') { drawer(false); if (burger) burger.focus(); } });
+        window.addEventListener('resize', function () { if (window.innerWidth > 760) drawer(false); });
     })();
     </script>
 </body>

@@ -272,7 +272,7 @@
                     <span>Send it to people who ask for it</span>
                 </label>
                 <div class="kb-share-more" data-kb-share-more>
-                    <input type="text" name="send_when" maxlength="<?= (int) $limits['keywords'] ?>" value="<?= esc(old('send_when')) ?>" placeholder="When to send it, e.g. leave form, apply for leave, vacation request" aria-label="When to send it">
+                    <input type="text" name="send_when" maxlength="<?= (int) $limits['keywords'] ?>" value="<?= esc(old('send_when')) ?>" placeholder="When to send it, e.g. leave form" aria-label="When to send it">
                     <?php if ($articles !== []): ?>
                         <select name="article_id" aria-label="Send it with an article">
                             <?= str_replace('>None<', '>Not tied to an article<', $articleOptions($articles, old('article_id'))) ?>

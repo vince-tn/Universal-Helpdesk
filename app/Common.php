@@ -91,12 +91,18 @@ if (! function_exists('company_logo')) {
 }
 
 if (! function_exists('company_logos')) {
-    function company_logos(int $size = 28): string
+    function company_logos(int $size = 28, bool $picker = false): string
     {
         $out = '';
 
         foreach (['Kinect', 'Nais Corp', 'CovaU', 'TPC Consolidated', 'Echo Global'] as $name) {
-            $out .= company_logo($name, null, $size, false);
+            $logo = company_logo($name, null, $size, ! $picker);
+
+            if ($picker && $logo !== '') {
+                $key  = company_key($name);
+                $logo = '<button type="button" class="co-pick" data-palette-pick="' . esc($key, 'attr') . '" aria-pressed="false" aria-label="' . esc('Use ' . $name . ' colours', 'attr') . '">' . $logo . '</button>';
+            }
+            $out .= $logo;
         }
 
         return $out;
@@ -258,6 +264,7 @@ if (! function_exists('palette_for')) {
             in_array('echoglobal', $labels, true) => 'echo',
             in_array('naiscorp', $labels, true)   => 'nais',
             preg_grep('/^kinect/', $labels) !== [] => 'kinect',
+            preg_grep('/^tpc/', $labels) !== []    => 'tpc',
             default                               => 'covau',
         };
     }
@@ -435,6 +442,7 @@ if (! function_exists('theme_head')) {
             'echo'  => asset('favicon-echo.svg'),
             'nais'  => asset('favicon-nais.svg'),
             'kinect' => asset('favicon-kinect.svg'),
+            'tpc'    => asset('favicon-tpc.svg'),
         ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
         $icon = $b->icon !== ''
             ? '<link rel="icon" type="image/png" href="' . esc(asset($b->icon), 'attr') . '">'
@@ -453,15 +461,23 @@ if (! function_exists('theme_head')) {
                 el.setAttribute('data-theme', t);
             } catch (e) {}
             var p = {$known};
+            var pick = null;
+            var ok = ['covau', 'echo', 'nais', 'kinect', 'tpc'];
             try {
                 if (p) { localStorage.setItem('uhd-palette', p); } else { p = localStorage.getItem('uhd-palette'); }
+                pick = localStorage.getItem('uhd-palette-pick');
                 if (localStorage.getItem('uhd-sidebar') === 'collapsed') { el.setAttribute('data-sidebar', 'collapsed'); }
             } catch (e) {}
-            if (['covau', 'echo', 'nais', 'kinect'].indexOf(p) < 0) { p = 'covau'; }
-            el.setAttribute('data-palette', p);
+            if (ok.indexOf(p) < 0) { p = 'covau'; }
             var icons = {$icons};
-            var fav = document.getElementById('uhd-favicon');
-            if (fav && icons[p]) { fav.setAttribute('href', icons[p]); }
+            window.uhdAutoPalette = p;
+            window.uhdPalette = function (name) {
+                if (ok.indexOf(name) < 0) { name = window.uhdAutoPalette; }
+                el.setAttribute('data-palette', name);
+                var fav = document.getElementById('uhd-favicon');
+                if (fav && icons[name]) { fav.setAttribute('href', icons[name]); }
+            };
+            window.uhdPalette(ok.indexOf(pick) >= 0 ? pick : p);
         })();
         </script>
         HTML;
@@ -481,6 +497,22 @@ if (! function_exists('theme_toggle_script')) {
                 el.setAttribute('data-theme', next);
                 try { localStorage.setItem('uhd-theme', next); } catch (e) {}
             }
+            var picks = document.querySelectorAll('[data-palette-pick]');
+            function picked() { try { return localStorage.getItem('uhd-palette-pick'); } catch (e) { return null; } }
+            function syncPicks() {
+                var cur = picked();
+                picks.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-palette-pick') === cur ? 'true' : 'false'); });
+            }
+            picks.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var key = b.getAttribute('data-palette-pick');
+                    var next = picked() === key ? null : key;
+                    try { if (next) { localStorage.setItem('uhd-palette-pick', next); } else { localStorage.removeItem('uhd-palette-pick'); } } catch (e) {}
+                    if (window.uhdPalette) { window.uhdPalette(next); }
+                    syncPicks();
+                });
+            });
+            syncPicks();
             document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
                 b.addEventListener('click', function (e) { flip(); if (e.detail > 0) b.blur(); });
             });
@@ -635,6 +667,8 @@ if (! function_exists('icon')) {
             'route' => '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h7.3a3 3 0 000-6h-7a3 3 0 010-6h7.3"/>',
             'cpu' => '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/>',
             'book' => '<path d="M4.5 5.5c2.6-1.2 5.1-1.2 7.5 0v14c-2.4-1.2-4.9-1.2-7.5 0v-14z"/><path d="M12 5.5c2.4-1.2 4.9-1.2 7.5 0v14c-2.6-1.2-5.1-1.2-7.5 0"/>',
+            'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+            'user' => '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 19.5c1.3-3.3 4-4.9 7.2-4.9s5.9 1.6 7.2 4.9"/>',
         ];
 
         $body = $paths[$name] ?? $paths['ticket'];
