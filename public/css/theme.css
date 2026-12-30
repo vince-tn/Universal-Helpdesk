@@ -2441,6 +2441,8 @@ select:disabled { background-color: var(--paper-tint); color: var(--ink-3); box-
 .mfa-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .mfa-card .mfa-actions .btn { margin: 0; }
 .mfa-card > .field-hint { margin-top: 14px; }
+.ai-vote-btn { justify-content: center; width: 34px; height: 32px; padding: 0; }
+.ai-vote-btn.is-picked svg path:last-child { fill: currentColor; fill-opacity: 0.16; }
 
 @media (max-width: 760px) {
   .page-actions .room-tabs { width: 100%; }

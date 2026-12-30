@@ -80,8 +80,8 @@ $kindLabel = match ($kind) {
             <form class="ai-vote" method="post" action="/tickets/<?= esc(rawurlencode((string) ($msg['ticket_id'] ?? ''))) ?>/messages/<?= (int) ($msg['id'] ?? 0) ?>/rate" data-ai-vote>
                 <?= csrf_field() ?>
                 <span class="ai-vote-label" data-ai-vote-label><?= $vote === null ? 'Did this help?' : 'Thanks for the feedback.' ?></span>
-                <button type="submit" name="helpful" value="1" class="ai-vote-btn<?= $vote === 1 ? ' is-picked' : '' ?>" aria-pressed="<?= $vote === 1 ? 'true' : 'false' ?>"><?= icon('check', 12) ?> This helped</button>
-                <button type="submit" name="helpful" value="0" class="ai-vote-btn<?= $vote === 0 ? ' is-picked' : '' ?>" aria-pressed="<?= $vote === 0 ? 'true' : 'false' ?>">Not helpful</button>
+                <button type="submit" name="helpful" value="1" class="ai-vote-btn<?= $vote === 1 ? ' is-picked' : '' ?>" aria-pressed="<?= $vote === 1 ? 'true' : 'false' ?>" aria-label="This helped" title="This helped"><?= icon('thumb-up', 16) ?></button>
+                <button type="submit" name="helpful" value="0" class="ai-vote-btn<?= $vote === 0 ? ' is-picked' : '' ?>" aria-pressed="<?= $vote === 0 ? 'true' : 'false' ?>" aria-label="Not helpful" title="Not helpful"><?= icon('thumb-down', 16) ?></button>
             </form>
         <?php endif ?>
     </div>
