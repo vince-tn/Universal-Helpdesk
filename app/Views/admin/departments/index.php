@@ -83,7 +83,7 @@
                         </div>
                         <div class="field field-wide">
                             <label for="h-<?= $id ?>">Handles</label>
-                            <input type="text" id="h-<?= $id ?>" name="dept[<?= $id ?>][handles]" value="<?= esc($d['handles'] ?? '') ?>" maxlength="150" placeholder="e.g. IT support, accounts, email, printers">
+                            <input type="text" id="h-<?= $id ?>" name="dept[<?= $id ?>][handles]" value="<?= esc($d['handles'] ?? '') ?>" maxlength="150" placeholder="e.g. laptops, email, printers">
                         </div>
                         <div class="field">
                             <label for="act-<?= $id ?>">Status</label>

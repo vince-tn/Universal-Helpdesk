@@ -433,7 +433,7 @@
                     <form action="/tickets/<?= esc($tid) ?>/watchers" method="post" class="inline-form">
                         <?= csrf_field() ?>
                         <label for="add-watchers">Add watchers</label>
-                        <input type="text" id="add-watchers" name="watchers" maxlength="1000" placeholder="name@company.com, other@company.com" autocomplete="off">
+                        <input type="text" id="add-watchers" name="watchers" maxlength="1000" placeholder="name@company.com" autocomplete="off">
                         <button type="submit" class="btn btn-secondary btn-sm"><?= icon('plus', 14) ?> Add</button>
                     </form>
                     <div class="field-hint">Watchers can read the ticket and get email updates. They cannot reply or change it.</div>

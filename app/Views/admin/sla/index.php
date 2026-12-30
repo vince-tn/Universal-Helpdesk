@@ -35,7 +35,7 @@
     <form action="/admin/sla/signoff" method="post" class="row-form sla-signoff-form"
           onsubmit="return confirm('Sign off the targets as they are now?')">
         <?= csrf_field() ?>
-        <input type="text" name="note" maxlength="500" value="<?= esc((string) old('note', '', false)) ?>" placeholder="Note, e.g. agreed with ops and HR on 26 Nov">
+        <input type="text" name="note" maxlength="500" value="<?= esc((string) old('note', '', false)) ?>" placeholder="Note, e.g. agreed with ops and HR">
         <button type="submit" class="btn btn-sm"><?= icon('check', 15) ?> Sign off these targets</button>
     </form>
 </div>

@@ -326,7 +326,7 @@ if (! function_exists('person_chip')) {
         $hue      = crc32(strtolower($name)) % 360;
         $logo     = $email === null ? '' : company_logo(null, $email, 14, false);
 
-        return '<span class="person' . ($logo !== '' ? ' has-co' : '') . '"><i class="person-dot" style="--h:' . $hue . '" aria-hidden="true">' . esc($initials) . '</i>' . $logo . '<span>' . esc($name) . '</span></span>';
+        return '<span class="person' . ($logo !== '' ? ' has-co' : '') . '" title="' . esc($name, 'attr') . '"><i class="person-dot" style="--h:' . $hue . '" aria-hidden="true">' . esc($initials) . '</i>' . $logo . '<span>' . esc($name) . '</span></span>';
     }
 }
 
