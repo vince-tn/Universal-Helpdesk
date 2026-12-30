@@ -1985,3 +1985,4 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .auth-companies .co-logo:nth-child(5) { --i: 4; }
 @keyframes co-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-companies .co-logo { animation: none; } }
+.auth-companies .co-logo[src*="/nais.png"] { width: 56px; object-fit: cover; padding: 5px 4px; }
