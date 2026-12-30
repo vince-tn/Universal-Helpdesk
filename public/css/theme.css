@@ -1926,3 +1926,6 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .team-note > summary::before { content: ''; flex-shrink: 0; width: 6px; height: 6px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(-45deg); transition: transform 0.15s ease; }
 .team-note[open] > summary::before { transform: rotate(45deg); }
 .team-note-body { padding: 0 0 12px 14px; font-size: 13px; line-height: 1.55; color: var(--ink-2); animation: fold-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+:is(.main, .main > div:not([class])) > :is(.form-card, .card, .dept-card, .toolbar, .kb-files, .room-grid-wrap, .approval-card, .empty-state, .alert, .note-strip) + :is(.form-card, .card, .dept-card, .kb-files, .room-grid-wrap, .approval-card, .empty-state) { margin-top: 18px; }
+.main > .form-card:last-child, .main > .card:last-child { margin-bottom: 0; }
