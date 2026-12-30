@@ -91,6 +91,13 @@
             <label for="is_active">Account active</label>
         </div>
 
+        <?php $endsOn = ! empty($editUser['expires_at']) ? date('Y-m-d', strtotime($editUser['expires_at'])) : ''; ?>
+        <div class="form-group">
+            <label for="expires_on">Access ends</label>
+            <input type="date" id="expires_on" name="expires_on" value="<?= esc(old('expires_on', $endsOn), 'attr') ?>">
+            <div class="field-hint"><?= \App\Models\UserModel::isExpired($editUser) ? 'This account passed its end date, so it cannot sign in. Clear the date or pick a later one.' : 'Leave empty to keep the account open.' ?></div>
+        </div>
+
         <button type="submit" class="btn"><?= icon('check', 16) ?> Save changes</button>
     </form>
 

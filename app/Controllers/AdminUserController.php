@@ -122,6 +122,21 @@ class AdminUserController extends BaseController
         $department = $this->request->getPost('department') ?: null;
         $isActive   = $this->request->getPost('is_active') ? 1 : 0;
         $password   = (string) $this->request->getPost('password');
+        $endsOn     = trim((string) $this->request->getPost('expires_on'));
+        $expiresAt  = null;
+
+        if ($endsOn !== '') {
+            $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $endsOn);
+
+            if ($day === false) {
+                return redirect()->back()->withInput()->with('error', 'Please pick a valid end date.');
+            }
+            $expiresAt = $day->setTime(23, 59, 59)->format('Y-m-d H:i:s');
+
+            if ($isActive === 1 && strtotime($expiresAt) <= time()) {
+                return redirect()->back()->withInput()->with('error', 'That end date has already passed. Clear it or pick a later one.');
+            }
+        }
 
         $allowedRoles = UserModel::ROLES;
 
@@ -153,6 +168,7 @@ class AdminUserController extends BaseController
             'company'            => trim((string) $this->request->getPost('company')) ?: null,
             'can_edit_knowledge' => $this->knowledgeFlag($role),
             'is_active'          => $isActive,
+            'expires_at'         => $expiresAt,
         ];
 
         $self = (int) current_user()['id'] === $id;
@@ -285,12 +301,13 @@ class AdminUserController extends BaseController
             return redirect()->to('/admin/users')->with('error', 'You cannot deactivate your own account.');
         }
 
-        $this->userModel->update($id, ['is_active' => (int) $user['is_active'] === 1 ? 0 : 1]);
-        \App\Libraries\Activity::audit((int) $user['is_active'] === 1 ? 'user_disabled' : 'user_enabled', $user['email']);
+        $enabling = (int) $user['is_active'] !== 1 || UserModel::isExpired($user);
+        $this->userModel->update($id, $enabling ? ['is_active' => 1] + (UserModel::isExpired($user) ? ['expires_at' => null] : []) : ['is_active' => 0]);
+        \App\Libraries\Activity::audit($enabling ? 'user_enabled' : 'user_disabled', $user['email']);
 
         return redirect()->to('/admin/users')->with(
             'success',
-            (int) $user['is_active'] === 1 ? "{$user['name']} deactivated." : "{$user['name']} reactivated."
+            $enabling ? "{$user['name']} reactivated." : "{$user['name']} deactivated."
         );
     }
 }

@@ -86,7 +86,7 @@
         </thead>
         <tbody>
             <?php foreach ($users as $u): ?>
-                <?php $active = (int) $u['is_active'] === 1; ?>
+                <?php $expired = \App\Models\UserModel::isExpired($u); $active = (int) $u['is_active'] === 1 && ! $expired; ?>
                 <tr data-staff
                     data-q="<?= esc(strtolower($u['name'] . ' ' . $u['email']), 'attr') ?>"
                     data-dept="<?= esc(trim((string) ($u['department'] ?? '')) ?: '-', 'attr') ?>"
@@ -94,15 +94,15 @@
                     data-company="<?= esc(trim((string) ($u['company'] ?? '')) ?: '-', 'attr') ?>"
                     data-status="<?= $active ? 'active' : 'disabled' ?>">
                     <td class="staff-who"><strong><?= esc($u['name']) ?></strong><span><?= esc($u['email']) ?></span></td>
-                    <td class="cell-muted"><?= esc($u['company'] ?? '—') ?></td>
-                    <td>
+                    <td class="cell-muted staff-co<?= trim((string) ($u['company'] ?? '')) === '' ? ' is-none' : '' ?>"><?= esc($u['company'] ?? '—') ?></td>
+                    <td class="staff-role">
                         <span class="pill <?= rolePillClass($u['role']) ?>"><?= esc(role_label($u['role'])) ?></span>
                         <?php if (in_array((int) $u['id'], $leaderIds, true)): ?>
                             <span class="badge-lead"><?= icon('shield', 10) ?> Leads <?= esc($leadsOf[(int) $u['id']] ?? '') ?></span>
                         <?php endif ?>
                     </td>
-                    <td class="cell-muted"><?= esc($u['department'] ?? '—') ?></td>
-                    <td><?= $active ? '<span class="pill pill-status-resolved">Active</span>' : '<span class="pill pill-status-closed">Disabled</span>' ?><?= ! empty($u['expires_at']) ? '<div class="cell-sub">Expires ' . esc(date('j M Y', strtotime($u['expires_at']))) . '</div>' : '' ?></td>
+                    <td class="cell-muted staff-dept<?= trim((string) ($u['department'] ?? '')) === '' ? ' is-none' : '' ?>"><?= esc($u['department'] ?? '—') ?></td>
+                    <td class="staff-status"><?= $active ? '<span class="pill pill-status-resolved">Active</span>' : ($expired ? '<span class="pill pill-status-closed">Expired</span>' : '<span class="pill pill-status-closed">Disabled</span>') ?><?= ! empty($u['expires_at']) ? '<div class="cell-sub">' . ($expired ? 'Ended ' : 'Ends ') . esc(date('j M Y', strtotime($u['expires_at']))) . '</div>' : '' ?></td>
                     <td class="col-actions">
                         <div class="icon-actions">
                             <a href="/admin/users/<?= $u['id'] ?>/edit" class="icon-btn" title="Edit <?= esc($u['name'], 'attr') ?>" aria-label="Edit <?= esc($u['name'], 'attr') ?>"><?= icon('edit', 16) ?></a>
