@@ -157,7 +157,7 @@ class Html
             return false;
         }
 
-        if (str_starts_with($href, '/') && ! str_starts_with($href, '//')) {
+        if (str_starts_with($href, '/') && ! str_starts_with($href, '//') && ! str_starts_with($href, '/\\')) {
             return true;
         }
 

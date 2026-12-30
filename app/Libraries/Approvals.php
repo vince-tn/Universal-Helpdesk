@@ -88,14 +88,14 @@ class Approvals
             'note'       => mb_substr($note, 0, 500) ?: null,
         ]);
 
+        if ($db->affectedRows() !== 1) {
+            return null;
+        }
+
         $label = role_label($step['approver_role']);
         Activity::ticket($ticketId, 'approval', null, ($approve ? 'approved' : 'rejected') . ' as ' . $label . ($note !== '' ? ': ' . $note : ''), $user);
 
         $tickets = new TicketModel();
-
-        if ($db->affectedRows() !== 1) {
-            return null;
-        }
 
         if (! $approve) {
             $db->table('ticket_approvals')->where('ticket_id', $ticketId)->where('status', 'pending')->update(['status' => 'skipped']);
