@@ -60,8 +60,8 @@ $routes->group('tickets', ['filter' => 'auth'], static function (RouteCollection
     $routes->get('(:segment)', 'TicketController::show/$1');
 });
 
-$routes->get('reports', 'ReportsController::index', ['filter' => 'auth:superadmin']);
-$routes->get('reports/export', 'ReportsController::export', ['filter' => 'auth:superadmin']);
+$routes->get('reports', 'ReportsController::index', ['filter' => 'auth:superadmin,supervisor,team_leader']);
+$routes->get('reports/export', 'ReportsController::export', ['filter' => 'auth:superadmin,supervisor,team_leader']);
 
 $routes->group('notifications', ['filter' => 'auth'], static function (RouteCollection $routes) {
     $routes->get('/', 'NotificationController::index');

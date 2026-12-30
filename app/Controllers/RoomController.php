@@ -349,7 +349,7 @@ class RoomController extends BaseController
 
         $when = RoomTime::date($rows[0]['starts_at']) . ', ' . RoomTime::range($rows[0]['starts_at'], $rows[0]['ends_at']);
         $message = $status === RoomBookingModel::STATUS_PENDING
-            ? 'Request sent. ' . $room['name'] . ' on ' . $when . ' is waiting for a supervisor to approve it.'
+            ? 'Request sent. ' . $room['name'] . ' on ' . $when . ' is waiting for an operational manager to approve it.'
             : 'You are booked. ' . $room['name'] . ' on ' . $when . '.';
 
         if (count($made) > 1) {
@@ -565,7 +565,7 @@ class RoomController extends BaseController
             }
 
             [$subject, $intro] = match ($kind) {
-                'pending'  => ['Room request received: ' . $first['title'], 'Your room request is in. A supervisor needs to approve it, and we will email you as soon as they do.'],
+                'pending'  => ['Room request received: ' . $first['title'], 'Your room request is in. An operational manager needs to approve it, and we will email you as soon as they do.'],
                 'approved' => ['Room booking approved: ' . $first['title'], 'Good news, your room request was approved. The room is yours.'],
                 'rejected' => ['Room request declined: ' . $first['title'], 'Sorry, your room request was declined. Please pick another time or room on the Room bookings page.'],
                 default    => ['Room booked: ' . $first['title'], 'Your room is booked.'],

@@ -100,7 +100,7 @@
                     <div class="dept-fields">
                         <?php if ($isSuper): ?>
                             <div class="field">
-                                <label for="sv-<?= $id ?>">Supervisor</label>
+                                <label for="sv-<?= $id ?>">Operational manager</label>
                                 <select id="sv-<?= $id ?>" name="dept[<?= $id ?>][supervisor_id]">
                                     <option value="">Unassigned</option>
                                     <?php foreach ($supervisors as $sv): ?>

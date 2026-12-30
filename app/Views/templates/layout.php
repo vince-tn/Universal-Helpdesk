@@ -52,6 +52,9 @@
                     <?= $link('/admin/sla', 'clock', 'SLA targets', str_starts_with($here, 'admin/sla')) ?>
                 <?php elseif (\App\Libraries\Org::canOpenAdmin($user)): ?>
                     <div class="nav-section-label"><span>Your departments</span></div>
+                    <?php if (in_array($user['role'], ['supervisor', 'team_leader'], true)): ?>
+                        <?= $link('/reports', 'trend', 'Reports', $here === 'reports') ?>
+                    <?php endif ?>
                     <?= $link('/admin/departments', 'department', 'Departments & AI knowledge', str_starts_with($here, 'admin/departments')) ?>
                     <?= $link('/admin/knowledge-review', 'check', 'Knowledge review', str_starts_with($here, 'admin/knowledge-review')) ?>
                 <?php else: ?>

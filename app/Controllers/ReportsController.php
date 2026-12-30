@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\AiDeflection;
 use App\Libraries\ExportGuard;
+use App\Libraries\Org;
 use App\Models\TicketMetaModel;
 use App\Models\UserModel;
 use CodeIgniter\Database\BaseConnection;
@@ -64,12 +65,34 @@ class ReportsController extends BaseController
             $from = date('Y-m-d', strtotime('-' . ((int) $range - 1) . ' days'));
         }
 
+        $department = trim((string) ($this->request->getGet('department') ?? ''));
+
+        if ($department !== '' && ! in_array($department, $this->departmentOptions(), true)) {
+            $department = '';
+        }
+
         return [
             'range'      => $range,
             'dateFrom'   => $from,
             'dateTo'     => $to,
-            'department' => trim((string) ($this->request->getGet('department') ?? '')),
+            'department' => $department,
         ];
+    }
+
+    private function scope(): ?array
+    {
+        $user = current_user();
+
+        return Org::isSuperadmin($user) ? null : Org::ticketDepartments($user);
+    }
+
+    private function departmentOptions(): array
+    {
+        $scope = $this->scope();
+
+        return $scope === null
+            ? departments()
+            : array_values(array_filter(departments(), static fn ($d) => in_array(strtolower((string) $d), $scope, true)));
     }
 
     private function hasColumn(string $table, string $column): bool
@@ -312,12 +335,15 @@ class ReportsController extends BaseController
         }
 
         $raw = $this->db->table('tickets')
-            ->select('id, request_title, requester, requester_email, submitting_department, responsible_department, responsible_role, category, status, created_at, updated_at')
+            ->select('id, request_title, requester, requester_email, submitting_department, responsible_department, responsible_role, category, status, created_at, updated_at' . ($this->hasColumn('tickets', 'is_confidential') ? ', is_confidential' : ''))
             ->where('created_at >=', $filters['dateFrom'] . ' 00:00:00')
             ->where('created_at <=', $filters['dateTo'] . ' 23:59:59')
             ->orderBy('created_at', 'ASC')
             ->get()
             ->getResultArray();
+
+        $scope = $this->scope();
+        $me    = current_user();
 
         $tickets = [];
         foreach ($raw as $r) {
@@ -328,6 +354,22 @@ class ReportsController extends BaseController
 
             if ($filters['department'] !== '' && $dept !== $filters['department']) {
                 continue;
+            }
+
+            if ($scope !== null) {
+                if (! in_array(strtolower($dept), $scope, true)) {
+                    continue;
+                }
+
+                if ((int) ($r['is_confidential'] ?? 0) === 1 && ! Org::canManageTicket($me, [
+                    'Ticket ID'              => (string) $r['id'],
+                    'Responsible Department' => $r['responsible_department'],
+                    'Submitting Department'  => $r['submitting_department'],
+                    'Responsible Role'       => $r['responsible_role'],
+                    'Confidential'           => 1,
+                ])) {
+                    continue;
+                }
             }
 
             $email = strtolower(trim((string) $r['requester_email']));
@@ -612,6 +654,8 @@ class ReportsController extends BaseController
         $data['tableTop']    = self::TABLE_TOP;
         $data['peopleTop']   = self::PEOPLE_TOP;
         $data['canExport']   = ExportGuard::allowed(current_user());
+        $data['deptOptions'] = $this->departmentOptions();
+        $data['scoped']      = $this->scope() !== null;
         $data['queryString'] = http_build_query(array_filter([
             'range'      => $data['range'],
             'date_from'  => $data['range'] === 'custom' ? $data['dateFrom'] : '',
@@ -639,7 +683,7 @@ class ReportsController extends BaseController
         $user = current_user();
 
         if (! ExportGuard::allowed($user)) {
-            return redirect()->to('/reports')->with('error', 'Only super admins and supervisors can export report data.');
+            return redirect()->to('/reports')->with('error', 'Only super admins and operational managers can export report data.');
         }
 
         $d     = $this->compute($this->filters());
@@ -649,7 +693,7 @@ class ReportsController extends BaseController
         $lines = [
             ['Report', 'Helpdesk summary'],
             ['Range', $range],
-            ['Department', $d['department'] !== '' ? $d['department'] : 'All departments'],
+            ['Department', $d['department'] !== '' ? $d['department'] : ($this->scope() === null ? 'All departments' : implode(', ', $this->departmentOptions()))],
             ['Generated', date('j M Y g:i A')],
             [],
             ['Metric', 'Value'],

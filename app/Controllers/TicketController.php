@@ -361,7 +361,7 @@ class TicketController extends BaseController
         $user = current_user();
 
         if (! ExportGuard::allowed($user)) {
-            return redirect()->to('/tickets')->with('error', 'Only super admins and supervisors can export ticket data.');
+            return redirect()->to('/tickets')->with('error', 'Only super admins and operational managers can export ticket data.');
         }
 
         $tickets = $this->applyFilters($this->enrichedScopedTickets($user), $user, $this->requestFilters());

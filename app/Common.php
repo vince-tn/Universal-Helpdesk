@@ -108,7 +108,7 @@ if (! function_exists('role_label')) {
     {
         return match ($role) {
             'superadmin'  => 'Super Admin',
-            'supervisor'  => 'Supervisor',
+            'supervisor'  => 'Operational Manager',
             'team_leader' => 'Team Leader',
             'agent'       => 'Agent',
             default        => 'Requester',

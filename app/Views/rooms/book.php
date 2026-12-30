@@ -90,7 +90,7 @@
         <div class="note-strip">
             <?= icon('clock', 15) ?>
             <span>
-                Times are Philippine time (PHT). Bookings over 4 hours, or in rooms marked "needs approval", wait for a supervisor to approve them.
+                Times are Philippine time (PHT). Bookings over 4 hours, or in rooms marked "needs approval", wait for an operational manager to approve them.
                 For weekly bookings, any week where the room is taken is skipped and we tell you which dates.
             </span>
         </div>

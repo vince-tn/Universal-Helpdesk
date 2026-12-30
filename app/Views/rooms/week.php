@@ -71,7 +71,7 @@
             <span><?= ! empty($room['company']) ? company_logo($room['company'], null, 14) . esc($room['company']) . ' · ' : '' ?><?= ! empty($room['location']) ? esc($room['location']) . ' · ' : '' ?>Fits <?= (int) $room['capacity'] ?><?= $gear !== [] ? ' · ' . esc(implode(', ', $gear)) : '' ?></span>
         </div>
         <?php if ((int) $room['needs_approval'] === 1): ?>
-            <span class="rg-room-tag" title="Bookings here need a supervisor to approve them">Needs approval</span>
+            <span class="rg-room-tag" title="Bookings here need an operational manager to approve them">Needs approval</span>
         <?php endif ?>
         <a class="btn-chip room-info-report" href="/tickets/new?room=<?= (int) $room['id'] ?>"><?= icon('flag', 15) ?> Report a room issue</a>
     </div>

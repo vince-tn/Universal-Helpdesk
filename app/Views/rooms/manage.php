@@ -71,7 +71,7 @@
         <div class="room-edit-foot">
             <div class="checkbox-row">
                 <input type="checkbox" id="new-approval" name="needs_approval" value="1" <?= old('needs_approval') ? 'checked' : '' ?>>
-                <label for="new-approval">Bookings need a supervisor to approve them</label>
+                <label for="new-approval">Bookings need an operational manager to approve them</label>
             </div>
             <button type="submit" class="btn btn-sm"><?= icon('plus', 15) ?> Add room</button>
         </div>

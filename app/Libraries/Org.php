@@ -49,8 +49,7 @@ class Org
         if (self::isTeamLeader($user)) {
             return array_values(array_filter(
                 $model->withRoles(),
-                static fn ($d) => (int) ($d['team_leader_id'] ?? 0) === (int) ($user['id'] ?? 0)
-                    || strcasecmp((string) $d['name'], (string) ($user['department'] ?? '')) === 0
+                static fn ($d) => strcasecmp((string) $d['name'], (string) ($user['department'] ?? '')) === 0
             ));
         }
 
