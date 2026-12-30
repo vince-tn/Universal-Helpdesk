@@ -1891,3 +1891,7 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 @media (prefers-reduced-motion: reduce) {
   .stat-strip.is-first .stat-ico, .stat.is-changed b { animation: none; }
 }
+
+[data-flash]:not(.is-placed) { display: none; }
+.hello[data-flash] { height: auto; min-height: 30px; padding-top: 5px; padding-bottom: 5px; white-space: normal; max-width: min(560px, 100%); line-height: 1.35; }
+.hello:hover { animation-play-state: paused; }
