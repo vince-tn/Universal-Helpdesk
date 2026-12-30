@@ -28,7 +28,9 @@
                 <a class="notif <?= (int) $n['is_read'] === 0 ? 'is-unread' : '' ?>" href="/notifications/<?= (int) $n['id'] ?>">
                     <span class="notif-dot"></span>
                     <span class="notif-body">
-                        <span class="notif-actor"><?= esc($n['actor_name'] ?? 'Someone') ?></span>
+                        <?php if (($n['type'] ?? 'mention') === 'mention'): ?>
+                            <span class="notif-actor"><?= esc($n['actor_name'] ?? 'Someone') ?></span>
+                        <?php endif ?>
                         <span class="notif-text"><?= esc($n['body']) ?></span>
                         <span class="notif-time"><?= esc(date('j M, g:i A', strtotime((string) $n['created_at'])) . ' ' . brand()->timezoneLabel) ?></span>
                     </span>

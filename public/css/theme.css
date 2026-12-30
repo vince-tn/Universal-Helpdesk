@@ -837,7 +837,7 @@ h2, h3, .section-title, .side-panel h3, .auth-card h1, .report-section-title {
 }
 .side-panel h3 { font-size: 16px; font-weight: 600; }
 
-.card, .side-panel, .form-card, .toolbar, .stat-card, .dept-card, .approval-card, .room-grid-wrap, .notif {
+.card, .side-panel, .form-card, .toolbar, .stat-card, .dept-card, .approval-card, .room-grid-wrap {
   border-radius: var(--radius-lg);
   border-color: var(--line-soft);
   box-shadow: var(--block);
@@ -1267,7 +1267,7 @@ b, strong, th, .pill, .btn { font-variant-numeric: tabular-nums; }
 }
 h2, h3, .section-title, .side-panel h3, .auth-card h1, .report-section-title, .dash-card-head h3 { font-stretch: 108%; }
 
-.card, .side-panel, .form-card, .toolbar, .stat-card, .dept-card, .approval-card, .room-grid-wrap, .notif, .dash-card, .dash-kpi {
+.card, .side-panel, .form-card, .toolbar, .stat-card, .dept-card, .approval-card, .room-grid-wrap, .dash-card, .dash-kpi {
   border-radius: var(--radius-lg);
   box-shadow: none;
   border: 1px solid var(--line);
@@ -2433,6 +2433,10 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .lost-r { animation: none; transform: translate(12px, -4px) rotate(6deg); }
 }
 
+.notif-body > .notif-text:first-child { color: var(--ink); }
+.notif.is-unread .notif-body > .notif-text:first-child { font-weight: 600; }
+.notif.is-unread .notif-dot { background: var(--accent); }
+
 @media (max-width: 760px) {
   .page-actions .room-tabs { width: 100%; }
   .page-actions .room-tabs a { flex: 1 1 auto; justify-content: center; padding: 7px 10px; }
@@ -2455,6 +2459,9 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .rg-chip { max-width: none; padding: 6px 8px 6px 10px; }
   .room-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 0; }
   .room-form .form-grid > .form-group.span-2, .room-form .form-grid > .form-group:nth-child(n+4) { grid-column: 1 / -1; }
+  .notif { gap: 10px; padding: 14px 16px; }
+  .notif-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .notif-time { font-size: 12px; }
 }
 @media (max-width: 420px) {
   .room-tabs .rt-more { display: none; }
