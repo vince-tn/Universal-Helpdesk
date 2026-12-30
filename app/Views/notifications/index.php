@@ -5,14 +5,21 @@
 <div class="page-header">
     <div>
         <h1>Notifications</h1>
-        <div class="subtitle">Everywhere you've been mentioned.</div>
+        <div class="subtitle">Mentions, assignments, replies and approvals for you.</div>
     </div>
 </div>
+
+<?php if (session()->getFlashdata('success')): ?>
+    <span class="hello" role="status" data-hello data-flash><?= icon('check', 14) ?> <?= esc(session()->getFlashdata('success')) ?></span>
+<?php endif ?>
+<?php if (session()->getFlashdata('error')): ?>
+    <span class="hello is-error" role="alert" data-flash data-stay><?= icon('flag', 14) ?> <?= esc(session()->getFlashdata('error')) ?></span>
+<?php endif ?>
 
 <?php if (empty($notifications)): ?>
     <div class="empty-state">
         <?= spot('inbox') ?>
-        <div>Nothing yet. When somebody types <strong>@<?= esc(explode(' ', current_user()['name'])[0]) ?></strong> on a ticket, it lands here.</div>
+        <div>Nothing yet. When somebody types <strong>@<?= esc(explode(' ', current_user()['name'])[0]) ?></strong> on a ticket or gives you one, it lands here.</div>
     </div>
 <?php else: ?>
     <div class="card">

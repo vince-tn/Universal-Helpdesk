@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign up — <?= esc(brand_name()) ?></title>
+    <title>Sign up | <?= esc(brand_name()) ?></title>
     <?= theme_head() ?>
     <link rel="stylesheet" href="<?= esc(asset('css/style.css')) ?>">
     <?= brand_css() ?>

@@ -138,7 +138,9 @@ class EmailIntake
         if ($ticketId !== null) {
             $ticket = (new TicketModel())->getTicket((string) $ticketId);
 
-            if ($ticket !== null && Org::canReplyTicket($sender, $ticket['fields'])) {
+            if ($ticket !== null
+                && ! in_array((string) ($ticket['fields']['Status'] ?? ''), ['Closed', 'Cancelled'], true)
+                && Org::canReplyTicket($sender, $ticket['fields'])) {
                 return $this->reply((string) $ticketId, $ticket['fields'], $sender, $body);
             }
         }

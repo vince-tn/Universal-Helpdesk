@@ -93,6 +93,10 @@ final class MailParsingTest extends CIUnitTestCase
         $this->assertTrue(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'Auto-Submitted', 'value' => 'auto-replied']]));
         $this->assertFalse(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'Auto-Submitted', 'value' => 'no']]));
         $this->assertFalse(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'Subject', 'value' => 'hi']]));
+        $this->assertTrue(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'Precedence', 'value' => 'bulk']]));
+        $this->assertTrue(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'X-Auto-Response-Suppress', 'value' => 'All']]));
+        $this->assertTrue(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'X-Autoreply', 'value' => 'yes']]));
+        $this->assertFalse(MailParsing::isAutomated('jane@kinectinc.com', [['name' => 'X-Auto-Response-Suppress', 'value' => 'DR, RN, NRN, OOF']]));
     }
 
     public function testHtmlBodyIsSanitisedAndHistoryCut(): void

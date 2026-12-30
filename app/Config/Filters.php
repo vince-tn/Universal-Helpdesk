@@ -34,7 +34,6 @@ class Filters extends BaseFilters
         'guest'         => GuestFilter::class,
         'securityheaders' => SecurityHeaders::class,
         'compress'      => Compress::class,
-        'securityheaders' => SecurityHeaders::class,
     ];
 
     public array $required = [

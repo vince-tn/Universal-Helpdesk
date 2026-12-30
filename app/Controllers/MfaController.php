@@ -230,7 +230,7 @@ class MfaController extends BaseController
 
         $user = $this->users->find((int) ($pending['id'] ?? 0));
 
-        if ($user === null || (int) $user['is_active'] !== 1 || ! $this->mfa->isEnabled($user)) {
+        if ($user === null || (int) $user['is_active'] !== 1 || UserModel::isExpired($user) || ! $this->mfa->isEnabled($user)) {
             return null;
         }
 

@@ -2,83 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title><?= lang('Errors.pageNotFound') ?></title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Page not found</title>
     <style>
-        div.logo {
-            height: 200px;
-            width: 155px;
-            display: inline-block;
-            opacity: 0.08;
-            position: absolute;
-            top: 2rem;
-            left: 50%;
-            margin-left: -73px;
-        }
-        body {
-            height: 100%;
-            background: #fafafa;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            color: #777;
-            font-weight: 300;
-        }
-        h1 {
-            font-weight: lighter;
-            letter-spacing: normal;
-            font-size: 3rem;
-            margin-top: 0;
-            margin-bottom: 0;
-            color: #222;
-        }
-        .wrap {
-            max-width: 1024px;
-            margin: 5rem auto;
-            padding: 2rem;
-            background: #fff;
-            text-align: center;
-            border: 1px solid #efefef;
-            border-radius: 0.5rem;
-            position: relative;
-        }
-        pre {
-            white-space: normal;
-            margin-top: 1.5rem;
-        }
-        code {
-            background: #fafafa;
-            border: 1px solid #efefef;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            display: block;
-        }
-        p {
-            margin-top: 1.5rem;
-        }
-        .footer {
-            margin-top: 2rem;
-            border-top: 1px solid #efefef;
-            padding: 1em 2em 0 2em;
-            font-size: 85%;
-            color: #999;
-        }
-        a:active,
-        a:link,
-        a:visited {
-            color: #dd4814;
-        }
+        :root { color-scheme: light dark; --paper: #f2f5fb; --surface: #ffffff; --ink: #0f1a4a; --ink-2: #3c4872; --line: rgba(15, 26, 74, 0.14); --accent: #2457d6; --on-accent: #ffffff; }
+        @media (prefers-color-scheme: dark) { :root { --paper: #080e2c; --surface: #111a48; --ink: #eaf0ff; --ink-2: #aab6e2; --line: rgba(234, 240, 255, 0.16); --accent: #5b86ff; --on-accent: #080e2c; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        main { width: 100%; max-width: 440px; padding: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+        h1 { margin: 0 0 8px; font: 600 1.5rem/1.25 Poppins, Inter, system-ui, sans-serif; }
+        p { margin: 0 0 24px; color: var(--ink-2); }
+        a { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+        a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     </style>
 </head>
 <body>
-    <div class="wrap">
-        <h1>404</h1>
-
-        <p>
-            <?php if (ENVIRONMENT !== 'production') : ?>
-                <?= nl2br(esc($message)) ?>
-            <?php else : ?>
-                <?= lang('Errors.sorryCannotFind') ?>
-            <?php endif; ?>
-        </p>
-    </div>
+    <main>
+        <h1>Page not found</h1>
+        <p><?php if (ENVIRONMENT !== 'production') : ?><?= nl2br(esc($message)) ?><?php else : ?>This page does not exist, or your account cannot open it.<?php endif ?></p>
+        <a href="/tickets">Go to your tickets</a>
+    </main>
 </body>
 </html>

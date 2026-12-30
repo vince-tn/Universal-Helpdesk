@@ -491,8 +491,12 @@ class TicketController extends BaseController
             $department = $service['department'];
             $role       = (string) ($service['role'] ?? '');
 
+            $posted = $this->request->getPost('svc');
+            $posted = is_array($posted) ? $posted : [];
+
             foreach (json_decode((string) $service['fields_json'], true) ?: [] as $field) {
-                $value = trim((string) ($this->request->getPost('svc')[$field['key']] ?? ''));
+                $raw   = $posted[$field['key'] ?? ''] ?? '';
+                $value = is_scalar($raw) ? trim((string) $raw) : '';
 
                 if ($value === '' && ! empty($field['required'])) {
                     return redirect()->back()->withInput()->with('error', 'Please fill in "' . $field['label'] . '".');
@@ -746,28 +750,31 @@ class TicketController extends BaseController
             $assignedTo = $this->userModel->find($meta['assigned_to']);
         }
 
+        $manage    = $this->canManage($fields, $user);
+        $approvals = new Approvals();
+
         return view('tickets/show', [
             'ticket'     => $ticket,
             'meta'       => $meta,
             'staff'      => Org::assignableStaff($fields),
             'assignedTo' => $assignedTo,
-            'messages'   => KnowledgeFiles::withFiles($this->withVotes($this->messageModel->forTicket($id, $this->canManage($fields, $user)), $fields, $user)),
-            'kbFiles'    => $this->canManage($fields, $user) ? (new KnowledgeFiles())->shareableFor(ticket_department($fields)) : [],
-            'teamNotes'  => $this->canManage($fields, $user) ? $this->teamNotes($fields) : [],
-            'canManage'  => $this->canManage($fields, $user),
+            'messages'   => KnowledgeFiles::withFiles($this->withVotes($this->messageModel->forTicket($id, $manage), $fields, $user)),
+            'kbFiles'    => $manage ? (new KnowledgeFiles())->shareableFor(ticket_department($fields)) : [],
+            'teamNotes'  => $manage ? $this->teamNotes($fields) : [],
+            'canManage'  => $manage,
             'events'     => Activity::forTicket($id),
-            'approvals'  => (new Approvals())->forTicket($id),
-            'canApprove' => ($step = (new Approvals())->current($id)) !== null && (new Approvals())->canDecide($user, $fields, $step),
+            'approvals'  => $approvals->forTicket($id),
+            'canApprove' => ($step = $approvals->current($id)) !== null && $approvals->canDecide($user, $fields, $step),
             'slaState'   => (new Sla())->state($meta, (string) ($fields['Status'] ?? 'New'), $fields['CreatedAt'] ?? null),
-            'canned'     => $this->canManage($fields, $user) ? $this->canned($fields) : [],
+            'canned'     => $manage ? $this->canned($fields) : [],
             'feedback'   => \Config\Database::connect()->table('ticket_feedback')->where('ticket_id', $id)->get()->getRowArray(),
             'awaitingAi' => $this->ticketModel->awaitsClassification($fields),
-            'teams'      => $this->canManage($fields, $user) ? (new RoutingDirectory())->entries() : [],
+            'teams'      => $manage ? (new RoutingDirectory())->entries() : [],
             'canReply'   => Org::canReplyTicket($user, $fields),
             'watchers'   => Watchers::forTicket($id),
             'requestedFor' => ($fields['Requested For'] ?? '') !== '' ? $this->userModel->findByEmail((string) $fields['Requested For']) : null,
             'links'      => $this->related(Duplicates::links($id), $user),
-            'duplicate'  => $this->canManage($fields, $user) ? $this->duplicateOf($fields, $user) : null,
+            'duplicate'  => $manage ? $this->duplicateOf($fields, $user) : null,
         ]);
     }
 
@@ -1122,9 +1129,17 @@ class TicketController extends BaseController
             Activity::ticket($id, 'category', $fields['Category'] ?? null, $category);
         }
 
+        $resetDue = $dueDate === '' && (string) ($before['due_date'] ?? '') !== '';
+
         if (($dueDate === '' || $dueDate === (string) ($before['due_date'] ?? ''))
-            && ($priority !== ($before['priority'] ?? 'Medium') || (in_array($category, ticket_categories(), true) && $category !== (string) ($fields['Category'] ?? '')))) {
+            && ($resetDue || $priority !== ($before['priority'] ?? 'Medium') || (in_array($category, ticket_categories(), true) && $category !== (string) ($fields['Category'] ?? '')))) {
             (new Sla())->stamp($id, (string) ($fields['CreatedAt'] ?? date('Y-m-d H:i:s')), in_array($category, ticket_categories(), true) ? $category : (string) ($fields['Category'] ?? 'Common Request'), $priority);
+
+            $newDue = (string) ($this->metaModel->firstOrCreate($id)['due_date'] ?? '');
+
+            if ($resetDue && $newDue !== '' && $newDue !== (string) $before['due_date']) {
+                Activity::ticket($id, 'due', $before['due_date'], format_day($newDue));
+            }
         }
 
         $moved = $this->moveToTeam($id, $fields, (string) $this->request->getPost('owning_team'));
@@ -1196,6 +1211,10 @@ class TicketController extends BaseController
 
         if ($body === '') {
             return redirect()->back()->with('error', 'Message cannot be empty.');
+        }
+
+        if (mb_strlen($body) > 10000) {
+            return redirect()->back()->withInput()->with('error', 'That message is very long. Keep it under 10,000 characters and attach the rest as a file.');
         }
 
         $body .= KnowledgeFiles::attachedNote($kbFiles);

@@ -34,6 +34,7 @@ class AuthFilter implements FilterInterface
             'email'              => $row['email'],
             'role'               => $row['role'],
             'department'         => $row['department'],
+            'department_role_id' => isset($row['department_role_id']) ? (int) $row['department_role_id'] : null,
             'company'            => $row['company'] ?? null,
             'can_edit_knowledge' => (int) ($row['can_edit_knowledge'] ?? 0),
         ];

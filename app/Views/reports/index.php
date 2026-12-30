@@ -166,6 +166,13 @@
 <div class="reports-page dash">
 <script>(function (d) { if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { d.classList.add('motion'); } })(document.currentScript.parentNode);</script>
 
+<?php if (session()->getFlashdata('success')): ?>
+    <span class="hello" role="status" data-hello data-flash><?= icon('check', 14) ?> <?= esc(session()->getFlashdata('success')) ?></span>
+<?php endif ?>
+<?php if (session()->getFlashdata('error')): ?>
+    <span class="hello is-error" role="alert" data-flash data-stay><?= icon('flag', 14) ?> <?= esc(session()->getFlashdata('error')) ?></span>
+<?php endif ?>
+
 <div class="page-header">
     <div>
         <h1>Reports</h1>

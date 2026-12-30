@@ -95,7 +95,7 @@ class AdminSlaController extends BaseController
             return redirect()->back()->withInput()->with('error', 'The targets could not be saved. Please try again.');
         }
 
-        return redirect()->to('/admin/sla')->with('success', count($updates) . ' target(s) saved. New tickets use them from now on.');
+        return redirect()->to('/admin/sla')->with('success', count($updates) . (count($updates) === 1 ? ' target' : ' targets') . ' saved. New tickets use them from now on.');
     }
 
     public function signoff()

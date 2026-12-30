@@ -180,7 +180,7 @@
         <?php else: ?>
             <form action="/tickets/<?= esc($tid) ?>/messages" method="post" class="composer" id="composer">
                 <?= csrf_field() ?>
-                <textarea name="body" id="composer-body" rows="3" placeholder="Write a reply…  Type @ to mention someone" required autocomplete="off"></textarea>
+                <textarea name="body" id="composer-body" rows="3" placeholder="Write a reply…  Type @ to mention someone" required autocomplete="off"><?= esc((string) (old('body') ?? '')) ?></textarea>
                 <div class="mention-pop" id="mention-pop" hidden></div>
                 <div class="composer-foot">
                     <?php if ($canManage): ?>

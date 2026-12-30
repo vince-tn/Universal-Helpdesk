@@ -226,7 +226,7 @@
                         <td><span class="pill <?= priorityPillClass($m['priority']) ?>"><span class="dot"></span><?= esc($m['priority']) ?></span></td>
                         <td><span class="pill <?= statusPillClass($f['Status'] ?? 'New') ?>"><?= esc($f['Status'] ?? 'New') ?></span></td>
                         <td><span class="sla-chip sla-<?= esc(str_replace('_', '-', $m['sla'] ?? 'none')) ?>" title="<?= esc(format_when($m['due_at'] ?? null)) ?>"><?= esc(\App\Libraries\Sla::label($m['sla'] ?? 'none')) ?></span></td>
-                        <td class="cell-muted"><?= person_chip($m['assigned_name'] ?? '') ?></td>
+                        <td class="cell-muted<?= trim((string) ($m['assigned_name'] ?? '')) === '' ? ' is-unassigned' : '' ?>"><?= person_chip($m['assigned_name'] ?? '') ?></td>
                         <td class="cell-muted"><?= esc(date('j M, g:i A', strtotime($f['CreatedAt'] ?? 'now'))) ?></td>
                     </tr>
                 <?php endforeach ?>
@@ -238,18 +238,33 @@
 <?php if ($totalPages > 1): ?>
     <div class="pagination">
         <?php if ($page > 1): ?>
-            <a href="?<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $page - 1]))) ?>"><?= icon('chevron-left', 14) ?></a>
+            <a href="?<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $page - 1]))) ?>" aria-label="Previous page"><?= icon('chevron-left', 14) ?></a>
         <?php else: ?>
             <span class="disabled"><?= icon('chevron-left', 14) ?></span>
         <?php endif ?>
 
-        <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-            <?php if ($p === $page): ?>
-                <span class="current"><?= $p ?></span>
-            <?php else: ?>
-                <a href="?<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $p]))) ?>"><?= $p ?></a>
+        <?php
+            $shown = array_unique(array_filter([1, $page - 1, $page, $page + 1, $totalPages], static fn ($n) => $n >= 1 && $n <= $totalPages));
+            sort($shown);
+            $prev = 0;
+        ?>
+        <?php foreach ($shown as $p): ?>
+            <?php if ($prev > 0 && $p - $prev > 1): ?>
+                <span class="gap" aria-hidden="true">…</span>
             <?php endif ?>
-        <?php endfor ?>
+            <?php if ($p === $page): ?>
+                <span class="current" aria-current="page"><?= $p ?></span>
+            <?php else: ?>
+                <a href="?<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $p]))) ?>" aria-label="Page <?= $p ?>"><?= $p ?></a>
+            <?php endif ?>
+            <?php $prev = $p; ?>
+        <?php endforeach ?>
+
+        <?php if ($page < $totalPages): ?>
+            <a href="?<?= esc(http_build_query(array_merge($baseParams, ['sort' => $sort, 'page' => $page + 1]))) ?>" aria-label="Next page"><span class="flip"><?= icon('chevron-left', 14) ?></span></a>
+        <?php else: ?>
+            <span class="disabled"><span class="flip"><?= icon('chevron-left', 14) ?></span></span>
+        <?php endif ?>
     </div>
 <?php endif ?>
 
@@ -281,6 +296,7 @@
     // filters apply on change, search after a short pause
     var form = document.querySelector('form[data-instant]');
     if (form) {
+        form.classList.add('is-live');
         var key = 'tickets-search-focus';
         form.querySelectorAll('select').forEach(function (s) {
             s.addEventListener('change', function () { form.submit(); });
@@ -317,6 +333,7 @@
     function sync() {
         var n = selected();
         count.textContent = n === 0 ? '' : n + ' selected';
+        bulk.classList.toggle('has-picks', n > 0);
         all.checked = n > 0 && n === picks.length;
         all.indeterminate = n > 0 && n < picks.length;
         submit.disabled = n === 0 || !action.value;
@@ -330,7 +347,7 @@
     action.addEventListener('change', sync);
     status.addEventListener('change', sync);
     bulk.addEventListener('submit', function (e) {
-        if (action.value === 'close' && !window.confirm('Close ' + selected() + ' ticket(s)?')) { e.preventDefault(); return; }
+        if (action.value === 'close' && !window.confirm(selected() === 1 ? 'Close this ticket?' : 'Close ' + selected() + ' tickets?')) { e.preventDefault(); return; }
         submit.classList.add('is-busy');
     });
     sync();

@@ -2368,3 +2368,33 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .sidebar .user-actions .logout-form { flex: 1; }
   .sidebar .user-actions .logout-btn { width: 100%; justify-content: center; padding: 10px; }
 }
+.pagination .flip svg { transform: scaleX(-1); }
+.pagination .flip { display: inline-flex; }
+.pagination .gap { border: 0; background: none; min-width: 0; padding: 0 2px; color: var(--ink-3); box-shadow: none; }
+@media (max-width: 760px) {
+  .page-header .table-actions a.btn[href="/tickets/new"] { display: none; }
+  .page-header .table-actions:not(:has(> :not(a.btn[href="/tickets/new"]))) { display: none; }
+  .toolbar.is-live > button[type="submit"] { display: none; }
+  .toolbar.is-live .toolbar-clear { margin-left: auto; }
+  .bulk-bar { padding: 10px 12px; gap: 8px 10px; }
+  .bulk-bar:not(.has-picks) > select, .bulk-bar:not(.has-picks) > input[type="text"], .bulk-bar:not(.has-picks) > button { display: none; }
+  .bulk-bar.has-picks > select[data-bulk-action] { flex: 1 1 100%; }
+  .bulk-bar.has-picks > select, .bulk-bar.has-picks > input[type="text"] { width: 100%; flex: 1 1 100%; }
+  .bulk-bar.has-picks > button { flex: 1 1 100%; justify-content: center; }
+  .bulk-bar .bulk-count { margin-left: auto; font-weight: 600; }
+  .ticket-table td:nth-child(4) { order: 7; min-width: 0; max-width: 62%; }
+  .ticket-table td:nth-child(4) .person > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticket-table td:nth-child(4) .person { max-width: 100%; }
+  .ticket-table td:nth-child(9) { order: 8; margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+  .ticket-table td:nth-child(9)::before { content: none; }
+  .ticket-table td:nth-child(8) { order: 10; flex-basis: 100%; display: flex; align-items: center; gap: 6px; color: var(--ink-3); }
+  .ticket-table td:nth-child(8)::before { content: "Assigned to"; }
+  .ticket-table td.is-unassigned::before { content: "Unassigned"; }
+  .ticket-table td.is-unassigned > * { display: none; }
+  .pagination { gap: 6px; flex-wrap: nowrap; }
+}
+@media (max-width: 760px) {
+  .bulk-bar .bulk-all { flex: 1 1 auto; margin: 0; }
+  .bulk-bar:not(.has-picks) .bulk-count { display: none; }
+  .bulk-bar .bulk-count { flex: none; margin: 0; }
+}

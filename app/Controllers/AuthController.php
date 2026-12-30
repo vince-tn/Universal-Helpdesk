@@ -28,6 +28,7 @@ class AuthController extends BaseController
     private const LOGIN_MAX_FAILURES    = 5;
     private const LOGIN_MAX_IP_FAILURES = 10;
     private const LOGIN_LOCK_SECONDS    = 900;
+    private const TIMING_HASH           = '$2y$10$O3GOCXzqlfzLLm4OKgAfFUNV6NjdoaKapue5AlCZM2LXL71NAz4tT';
 
     protected UserModel $userModel;
     protected EmailVerifier $verifier;
@@ -64,6 +65,10 @@ class AuthController extends BaseController
         }
 
         $user = $this->userModel->findByEmail($email);
+
+        if ($user === null) {
+            password_verify($password, self::TIMING_HASH);
+        }
 
         if ($user === null || ! $this->userModel->verifyPassword($user, $password)) {
             cache()->save($lockKey, $failures + 1, self::LOGIN_LOCK_SECONDS);
@@ -267,7 +272,8 @@ class AuthController extends BaseController
 
     public function logout()
     {
-        session()->destroy();
+        $_SESSION = [];
+        session()->regenerate(true);
 
         return redirect()->to('/login')->with('success', 'You have been logged out.');
     }

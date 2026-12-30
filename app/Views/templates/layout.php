@@ -3,7 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc(brand_name()) ?></title>
+    <?php
+        $tab   = '';
+        $where = uri_string();
+        if (preg_match('#^tickets/(\d+)$#', $where, $m) === 1) {
+            $tab = 'Ticket #' . $m[1];
+        } else {
+            foreach (['tickets/new' => 'New ticket', 'tickets' => 'Tickets', 'notifications' => 'Notifications', 'reports' => 'Reports', 'rooms' => 'Room bookings', 'account' => 'Account', 'admin/users' => 'Staff', 'admin/access' => 'Sign-up access', 'admin/departments' => 'Departments', 'admin/knowledge-review' => 'Knowledge review', 'admin/sla' => 'SLA targets'] as $prefix => $label) {
+                if ($where === $prefix || str_starts_with($where, $prefix . '/')) {
+                    $tab = $label;
+                    break;
+                }
+            }
+        }
+    ?>
+    <title><?= esc(($tab !== '' ? $tab . ' | ' : '') . brand_name()) ?></title>
     <?= theme_head() ?>
     <link rel="stylesheet" href="<?= esc(asset('css/style.css')) ?>">
     <?= brand_css() ?>

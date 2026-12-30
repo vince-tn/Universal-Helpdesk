@@ -25,6 +25,7 @@ final class LoginSession
                 'email'      => $user['email'],
                 'role'       => $user['role'],
                 'department' => $user['department'],
+                'department_role_id' => isset($user['department_role_id']) ? (int) $user['department_role_id'] : null,
                 'can_edit_knowledge' => (int) ($user['can_edit_knowledge'] ?? 0),
                 'company'            => $user['company'] ?? null,
             ],

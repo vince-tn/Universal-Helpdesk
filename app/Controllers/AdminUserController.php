@@ -53,6 +53,10 @@ class AdminUserController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Please fill in all fields correctly.');
         }
 
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > 190 || mb_strlen($name) > 150) {
+            return redirect()->back()->withInput()->with('error', 'Enter a real email address and a name under 150 characters.');
+        }
+
         $pwError = PasswordPolicy::check($password, $password, $email);
 
         if ($pwError !== null) {
@@ -72,7 +76,7 @@ class AdminUserController extends BaseController
         $this->userModel->insert([
             'name'               => $name,
             'email'              => strtolower($email),
-            'company'            => trim((string) $this->request->getPost('company')) ?: null,
+            'company'            => $this->pickedCompany(),
             'password_hash'      => password_hash($password, PASSWORD_DEFAULT),
             'role'               => $role,
             'department'         => $scoped ? $department : null,
@@ -153,7 +157,7 @@ class AdminUserController extends BaseController
 
         $allowedRoles = UserModel::ROLES;
 
-        if ($name === '' || ! in_array($role, $allowedRoles, true)) {
+        if ($name === '' || mb_strlen($name) > 150 || ! in_array($role, $allowedRoles, true)) {
             return redirect()->back()->withInput()->with('error', 'Please fill in all fields correctly.');
         }
 
@@ -178,7 +182,7 @@ class AdminUserController extends BaseController
             'name'               => $name,
             'role'               => $role,
             'department'         => in_array($role, [UserModel::ROLE_AGENT, UserModel::ROLE_TEAM_LEADER, UserModel::ROLE_SUPERVISOR], true) ? $department : null,
-            'company'            => trim((string) $this->request->getPost('company')) ?: null,
+            'company'            => $this->pickedCompany(),
             'can_edit_knowledge' => $this->knowledgeFlag($role),
             'is_active'          => $isActive,
             'expires_at'         => $expiresAt,
@@ -241,6 +245,13 @@ class AdminUserController extends BaseController
         if ($names !== []) {
             db_connect()->table('departments')->whereIn('name', $names)->update(['supervisor_id' => $userId]);
         }
+    }
+
+    private function pickedCompany(): ?string
+    {
+        $company = trim((string) $this->request->getPost('company'));
+
+        return in_array($company, companies(), true) ? $company : null;
     }
 
     private function knowledgeFlag(string $role): int
@@ -315,7 +326,7 @@ class AdminUserController extends BaseController
         \App\Libraries\Activity::audit('user_deleted', 'deleted ' . $user['email']);
 
         $note = $openTickets > 0
-            ? " {$openTickets} ticket(s) were unassigned."
+            ? ($openTickets === 1 ? ' 1 ticket was unassigned.' : " {$openTickets} tickets were unassigned.")
             : '';
 
         return redirect()->to('/admin/users')->with('success', "Account for {$name} deleted." . $note);

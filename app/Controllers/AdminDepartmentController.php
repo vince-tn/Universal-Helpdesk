@@ -58,7 +58,7 @@ class AdminDepartmentController extends BaseController
         foreach ($rows as $id => $fields) {
             $id = (int) $id;
 
-            if (! Org::canManageDepartment($me, $id)) {
+            if (! is_array($fields) || ! Org::canManageDepartment($me, $id)) {
                 continue;
             }
 
@@ -176,7 +176,7 @@ class AdminDepartmentController extends BaseController
         }
 
         $redirect = redirect()->to('/admin/departments')
-            ->with('success', $saved === 0 ? 'Nothing to save.' : $saved . ' department(s) saved.');
+            ->with('success', $saved === 0 ? 'Nothing to save.' : $saved . ($saved === 1 ? ' department' : ' departments') . ' saved.');
 
         if ($noPerson !== []) {
             $redirect = $redirect->with('error', 'No default person picked, so auto-assign is off for: ' . implode(', ', $noPerson) . '.');
@@ -316,15 +316,36 @@ class AdminDepartmentController extends BaseController
 
         $db->table('users')->where('department', $previous)->update(['department' => $name]);
 
+        if ($db->tableExists('services')) {
+            $db->table('services')->where('department', $previous)->update(['department' => $name]);
+        }
+
+        $longer = array_values(array_filter(
+            array_column($this->departments->allOrdered(), 'name'),
+            static fn ($d) => mb_strlen((string) $d) > mb_strlen($previous)
+                && strcasecmp((string) $d, $name) !== 0
+                && stripos((string) $d, $previous) === 0
+        ));
+
         foreach (['responsible_department', 'submitting_department'] as $column) {
-            $db->table('tickets')
+            $values = array_column($db->table('tickets')->select($column . ' AS v')->distinct()
                 ->groupStart()
                     ->where($column, $previous)
                     ->orLike($column, $previous . ' ', 'after')
                     ->orLike($column, $previous . '-', 'after')
                     ->orLike($column, $previous . '/', 'after')
                 ->groupEnd()
-                ->update([$column => $name]);
+                ->get()->getResultArray(), 'v');
+
+            foreach ($values as $value) {
+                foreach ($longer as $other) {
+                    if (stripos((string) $value, (string) $other) === 0) {
+                        continue 2;
+                    }
+                }
+
+                $db->table('tickets')->where($column, $value)->update([$column => $name]);
+            }
         }
     }
 
@@ -438,7 +459,31 @@ class AdminDepartmentController extends BaseController
 
         $this->roles->update($id, ['name' => $name]);
 
+        if ($name !== (string) $role['name']) {
+            $this->renameRoleEverywhere((int) $role['department_id'], (string) $role['name'], $name);
+        }
+
         return redirect()->to('/admin/departments')->with('success', 'Role updated.');
+    }
+
+    private function renameRoleEverywhere(int $departmentId, string $previous, string $name): void
+    {
+        $department = $this->departments->find($departmentId);
+
+        if ($department === null) {
+            return;
+        }
+
+        $db   = db_connect();
+        $dept = (string) $department['name'];
+
+        foreach (['submitting' => 'submitting_department', 'responsible' => 'responsible_department'] as $prefix => $column) {
+            $db->table('tickets')->where($column, $dept)->where($prefix . '_role', $previous)->update([$prefix . '_role' => $name]);
+        }
+
+        if ($db->tableExists('services')) {
+            $db->table('services')->where('department', $dept)->where('role', $previous)->update(['role' => $name]);
+        }
     }
 
     public function deleteRole(int $id)
