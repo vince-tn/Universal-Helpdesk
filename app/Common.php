@@ -611,7 +611,7 @@ if (! function_exists('theme_toggle')) {
         $sun  = icon('sun', 16);
         $moon = icon('moon', 16);
         return <<<HTML
-        <button type="button" class="{$cls}" data-theme-toggle aria-label="Toggle dark mode">
+        <button type="button" class="{$cls}" data-theme-toggle aria-label="Toggle dark mode" title="Light or dark mode">
             <span class="ico-sun">{$moon}</span>
             <span class="ico-moon">{$sun}</span>
             <span class="lbl"></span>
