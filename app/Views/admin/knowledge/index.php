@@ -148,24 +148,26 @@
                 <label for="b-<?= (int) $a['id'] ?>">What to tell them</label>
                 <textarea id="b-<?= (int) $a['id'] ?>" name="body" rows="4" maxlength="<?= (int) $limits['body'] ?>" required><?= esc($a['body']) ?></textarea>
             </div>
-            <div class="row-actions">
-                <label class="checkbox-row">
+            <div class="card-foot">
+                <label class="kb-choice">
                     <input type="checkbox" name="is_active" value="1" <?= (int) $a['is_active'] === 1 ? 'checked' : '' ?>>
-                    In use
+                    <span>In use</span>
                 </label>
-                <button type="submit" class="btn btn-sm btn-secondary"><?= icon('check', 15) ?> Save</button>
+                <a href="/admin/departments/knowledge/<?= (int) $a['id'] ?>/history" class="btn-chip"><?= icon('history', 15) ?>
+                    History<?= ($revisions[(int) $a['id']] ?? 0) > 0 ? ' (' . (int) $revisions[(int) $a['id']] . ')' : '' ?>
+                </a>
+                <?php if (($citedCount[(int) $a['id']] ?? 0) > 0): ?>
+                    <span class="badge-outline">quoted on <?= (int) $citedCount[(int) $a['id']] ?> ticket<?= (int) $citedCount[(int) $a['id']] === 1 ? '' : 's' ?></span>
+                <?php endif ?>
+                <span class="card-foot-end">
+                    <button type="submit" form="kd-<?= (int) $a['id'] ?>" class="btn-chip is-danger"><?= icon('trash', 15) ?> Delete</button>
+                    <button type="submit" class="btn btn-sm"><?= icon('check', 15) ?> Save</button>
+                </span>
             </div>
         </form>
-        <form action="/admin/departments/knowledge/<?= (int) $a['id'] ?>/delete" method="post"
-              onsubmit="return confirm('Delete this article?')" class="row-actions">
+        <form id="kd-<?= (int) $a['id'] ?>" action="/admin/departments/knowledge/<?= (int) $a['id'] ?>/delete" method="post"
+              onsubmit="return confirm('Delete this article?')" hidden>
             <?= csrf_field() ?>
-            <a href="/admin/departments/knowledge/<?= (int) $a['id'] ?>/history" class="btn-chip"><?= icon('history', 15) ?>
-                History<?= ($revisions[(int) $a['id']] ?? 0) > 0 ? ' (' . (int) $revisions[(int) $a['id']] . ')' : '' ?>
-            </a>
-            <?php if (($citedCount[(int) $a['id']] ?? 0) > 0): ?>
-                <span class="badge-outline">quoted on <?= (int) $citedCount[(int) $a['id']] ?> ticket<?= (int) $citedCount[(int) $a['id']] === 1 ? '' : 's' ?></span>
-            <?php endif ?>
-            <button type="submit" class="btn-chip is-danger"><?= icon('trash', 15) ?> Delete article</button>
         </form>
     </section>
 <?php endforeach ?>

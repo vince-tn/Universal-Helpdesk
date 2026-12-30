@@ -1895,3 +1895,10 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 [data-flash]:not(.is-placed) { display: none; }
 .hello[data-flash] { height: auto; min-height: 30px; padding-top: 5px; padding-bottom: 5px; white-space: normal; max-width: min(560px, 100%); line-height: 1.35; }
 .hello:hover { animation-play-state: paused; }
+
+.card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.card-foot .kb-choice { margin: 0 6px 0 0; }
+.card-foot-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+@media (max-width: 640px) {
+  .card-foot-end { width: 100%; justify-content: flex-end; }
+}
