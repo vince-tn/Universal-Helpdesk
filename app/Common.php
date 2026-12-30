@@ -239,17 +239,20 @@ if (! function_exists('brand_mark')) {
 
     function brand_mark(int $size = 32): string
     {
+        static $n = 0;
+        $n++;
+
         return '<svg class="brand-mark" width="' . $size . '" height="' . $size . '" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-            . untick_mark_paths('var(--mark-ticket, #2f6fe0)')
+            . untick_mark_paths('var(--mark-ticket, #2f6fe0)', 'ut' . $n)
             . '</svg>';
     }
 }
 
 if (! function_exists('untick_mark_paths')) {
 
-    function untick_mark_paths(string $fill): string
+    function untick_mark_paths(string $fill, string $id = 'ut'): string
     {
-        return '<defs><clipPath id="utmc"><circle cx="16" cy="16" r="5.9"/></clipPath><mask id="utm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path d="M7.5 4H24.5A5 5 0 0 1 29.5 9V12.6A3.4 3.4 0 0 0 29.5 19.4V23A5 5 0 0 1 24.5 28H7.5A5 5 0 0 1 2.5 23V19.4A3.4 3.4 0 0 0 2.5 12.6V9A5 5 0 0 1 7.5 4Z" fill="#fff"/><circle cx="16" cy="16" r="5.9" fill="#000"/><ellipse cx="16" cy="16" rx="10.4" ry="3.5" transform="rotate(-24 16 16)" fill="none" stroke="#000" stroke-width="2.1"/><path d="M5.6 16A10.4 3.5 0 0 0 26.4 16" transform="rotate(-24 16 16)" fill="none" stroke="#fff" stroke-width="2.1" clip-path="url(#utmc)"/></mask></defs><rect width="32" height="32" fill="' . $fill . '" mask="url(#utm)"/>';
+        return '<defs><clipPath id="' . $id . 'c"><circle cx="16" cy="16" r="5.9"/></clipPath><mask id="' . $id . 'm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path d="M7.5 4H24.5A5 5 0 0 1 29.5 9V12.6A3.4 3.4 0 0 0 29.5 19.4V23A5 5 0 0 1 24.5 28H7.5A5 5 0 0 1 2.5 23V19.4A3.4 3.4 0 0 0 2.5 12.6V9A5 5 0 0 1 7.5 4Z" fill="#fff"/><circle cx="16" cy="16" r="5.9" fill="#000"/><ellipse cx="16" cy="16" rx="10.4" ry="3.5" transform="rotate(-24 16 16)" fill="none" stroke="#000" stroke-width="2.1"/><path d="M5.6 16A10.4 3.5 0 0 0 26.4 16" transform="rotate(-24 16 16)" fill="none" stroke="#fff" stroke-width="2.1" clip-path="url(#' . $id . 'c)"/></mask></defs><rect width="32" height="32" fill="' . $fill . '" mask="url(#' . $id . 'm)"/>';
     }
 }
 

@@ -48,12 +48,12 @@
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
-                        <div class="field-hint">At least 8 characters.</div>
+                        <input type="password" id="password" name="password" required minlength="12" autocomplete="new-password">
+                        <div class="field-hint">At least 12 characters. Not your email or a common password.</div>
                     </div>
                     <div class="form-group">
                         <label for="password_confirm">Confirm password</label>
-                        <input type="password" id="password_confirm" name="password_confirm" required minlength="8" autocomplete="new-password">
+                        <input type="password" id="password_confirm" name="password_confirm" required minlength="12" autocomplete="new-password">
                     </div>
                     <button type="submit" class="btn"><?= icon('mail', 16) ?> Send me a code</button>
                 </form>

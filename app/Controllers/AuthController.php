@@ -419,13 +419,9 @@ class AuthController extends BaseController
             ! (new SignupPolicy($this->access))->allows($email)
                 => 'Use your work email. Self-service signup is limited to ' . $this->access->domainHint()
                     . '. If you are with a partner agency or an external contractor, ask IT to give your address access.',
-            strlen($password) < 8
-                => 'Password must be at least 8 characters.',
-            $password !== $confirm
-                => 'Passwords do not match.',
             $this->userModel->findByEmail($email) !== null
                 => 'An account with that email already exists.',
-            default => null,
+            default => PasswordPolicy::check($password, $confirm, $email),
         };
     }
 

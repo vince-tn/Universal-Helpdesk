@@ -303,6 +303,13 @@ class AdminUserController extends BaseController
             db_connect()->table('ticket_meta')->where('assigned_to', $id)->update(['assigned_to' => null]);
         }
 
+        $db = db_connect();
+        foreach (['supervisor_id', 'team_leader_id', 'default_assignee_id'] as $col) {
+            if ($db->fieldExists($col, 'departments')) {
+                $db->table('departments')->where($col, $id)->update([$col => null]);
+            }
+        }
+
         $name = (string) $user['name'];
         $this->userModel->delete($id);
         \App\Libraries\Activity::audit('user_deleted', 'deleted ' . $user['email']);

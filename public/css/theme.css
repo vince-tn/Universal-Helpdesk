@@ -2331,8 +2331,8 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
   .m-top .m-theme .lbl { display: none; }
 
   .app-shell { padding: 0; }
-  .sidebar { position: fixed; z-index: 60; top: 0; left: 0; bottom: 0; width: min(300px, 86vw); height: 100vh; height: 100dvh; padding: 18px 14px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 0 18px 18px 0; display: flex; flex-direction: column; overflow-y: auto; transform: translateX(-105%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); visibility: hidden; background: var(--sidebar-bg); }
-  [data-drawer="open"] .sidebar { transform: none; visibility: visible; box-shadow: 0 0 40px rgba(1, 3, 14, 0.45); }
+  .sidebar { position: fixed; z-index: 60; top: 0; left: 0; bottom: 0; width: min(300px, 86vw); height: 100vh; height: 100dvh; padding: 18px 14px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 0 18px 18px 0; display: flex; flex-direction: column; overflow-y: auto; transform: translateX(-105%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.24s; visibility: hidden; background: var(--sidebar-bg); }
+  [data-drawer="open"] .sidebar { transform: none; visibility: visible; transition-delay: 0s; box-shadow: 0 0 40px rgba(1, 3, 14, 0.45); }
   .sidebar .sidebar-toggle { display: none; }
   .sidebar .brand { font-size: 17px; margin: 2px 0 14px; padding: 0 6px; }
   .sidebar .nav-section-label { display: block; }

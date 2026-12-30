@@ -118,6 +118,7 @@
             if (open) { root.setAttribute('data-drawer', 'open'); } else { root.removeAttribute('data-drawer'); }
             if (burger) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); }
             if (scrim) { scrim.hidden = !open; }
+            if (open) { var first = document.querySelector('#app-sidebar nav a'); if (first) { setTimeout(function () { first.focus({ preventScroll: true }); }, 60); } }
         }
         if (burger) { burger.addEventListener('click', function () { drawer(root.getAttribute('data-drawer') !== 'open'); }); }
         if (scrim) { scrim.addEventListener('click', function () { drawer(false); }); }
