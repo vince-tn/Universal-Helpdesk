@@ -1997,3 +1997,11 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 @media (max-width: 760px) { .password-actions .btn { flex: 1 1 100%; justify-content: center; } }
 [data-theme="dark"] .user-avatar .co-logo, [data-theme="dark"] .person.has-co .co-logo { background: var(--surface); }
 .user-actions :where(button):focus-visible, .sidebar-toggle:focus-visible, .auth-theme:focus-visible { outline-offset: -3px; }
+.theme-toggle .ico-sun, [data-theme="dark"] .theme-toggle .ico-moon { display: inline-flex; line-height: 0; }
+.theme-toggle .lbl { line-height: 1.2; }
+.user-actions .theme-toggle, .user-actions .logout-btn { box-sizing: border-box; height: 40px; }
+.btn.is-busy::before { box-sizing: border-box; width: 16px; height: 16px; }
+.btn-chip.is-busy::before { box-sizing: border-box; width: 15px; height: 15px; }
+.btn.is-busy:not(:has(> svg:first-child)) { position: relative; -webkit-text-fill-color: transparent; }
+.btn.is-busy:not(:has(> svg:first-child))::before { position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -8px; }
+.btn:focus-visible, .btn-chip:focus-visible, .btn-secondary:focus-visible, .icon-btn:focus-visible { outline-offset: -3px; }
