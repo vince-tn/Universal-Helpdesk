@@ -37,7 +37,7 @@ class AdminKnowledgeController extends BaseController
         $preview    = null;
 
         if ($try !== '') {
-            $knowledge = new KnowledgeBase();
+            $knowledge = (new KnowledgeBase())->forRequester(null);
             $rules     = new Guardrails();
 
             $preview = [
@@ -242,6 +242,8 @@ class AdminKnowledgeController extends BaseController
             'ai_use'     => $input['ai_use'],
             'shareable'  => $input['shareable'],
             'article_id' => $input['article_id'],
+            'audience'   => $input['audience'],
+            'company'    => $input['company'],
         ]);
 
         $result = (new KnowledgeFiles())->process($id);
@@ -289,7 +291,7 @@ class AdminKnowledgeController extends BaseController
             }
         }
 
-        return [
+        return $this->reach() + [
             'ai_use'     => $use,
             'shareable'  => $shareable,
             'send_when'  => $sendWhen === '' ? null : $sendWhen,
@@ -327,8 +329,19 @@ class AdminKnowledgeController extends BaseController
                 => 'Write the article - 1 to ' . KnowledgeArticleModel::BODY_MAX . ' characters. Split anything longer into separate articles.',
             mb_strlen($keywords) > KnowledgeArticleModel::KEYWORDS_MAX
                 => 'Keep the keywords under ' . KnowledgeArticleModel::KEYWORDS_MAX . ' characters.',
-            default => ['title' => $title, 'keywords' => $keywords === '' ? null : $keywords, 'body' => $body],
+            default => ['title' => $title, 'keywords' => $keywords === '' ? null : $keywords, 'body' => $body] + $this->reach(),
         };
+    }
+
+    private function reach(): array
+    {
+        $audience = (string) $this->request->getPost('audience');
+        $company  = trim((string) $this->request->getPost('company'));
+
+        return [
+            'audience' => in_array($audience, KnowledgeArticleModel::AUDIENCES, true) ? $audience : KnowledgeArticleModel::AUDIENCE_EVERYONE,
+            'company'  => in_array($company, companies(), true) ? $company : null,
+        ];
     }
 
     private function department(int $departmentId): array

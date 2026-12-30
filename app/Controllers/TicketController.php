@@ -8,6 +8,7 @@ use App\Libraries\Approvals;
 use App\Libraries\BulkTickets;
 use App\Libraries\ExportGuard;
 use App\Libraries\Html;
+use App\Libraries\KnowledgeBase;
 use App\Libraries\KnowledgeFiles;
 use App\Libraries\KnowledgeReview;
 use App\Libraries\Mentions;
@@ -752,6 +753,7 @@ class TicketController extends BaseController
             'assignedTo' => $assignedTo,
             'messages'   => KnowledgeFiles::withFiles($this->withVotes($this->messageModel->forTicket($id, $this->canManage($fields, $user)), $fields, $user)),
             'kbFiles'    => $this->canManage($fields, $user) ? (new KnowledgeFiles())->shareableFor(ticket_department($fields)) : [],
+            'teamNotes'  => $this->canManage($fields, $user) ? $this->teamNotes($fields) : [],
             'canManage'  => $this->canManage($fields, $user),
             'events'     => Activity::forTicket($id),
             'approvals'  => (new Approvals())->forTicket($id),
@@ -1260,6 +1262,17 @@ class TicketController extends BaseController
         }
 
         return $redirect;
+    }
+
+    private function teamNotes(array $fields): array
+    {
+        $text = trim(($fields['Request Title'] ?? $fields['Title'] ?? '') . ' ' . ($fields['Request'] ?? ''));
+
+        return (new KnowledgeBase())->staffMatches(
+            ticket_department($fields),
+            mb_substr($text, 0, 1500),
+            N8nService::companyOf((string) ($fields['Requester Email'] ?? ''))
+        );
     }
 
     private function pickedFiles(array $fields): array

@@ -13,6 +13,7 @@ class KnowledgeFileModel extends Model
     protected $allowedFields = [
         'department_id', 'article_id', 'token', 'stored_name', 'original_name', 'title', 'send_when',
         'extension', 'size', 'ai_use', 'shareable', 'read_status', 'read_note', 'text_chars', 'uploaded_by',
+        'audience', 'company',
     ];
 
     public const USE_NONE  = 'none';

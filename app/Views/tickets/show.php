@@ -305,6 +305,18 @@
     </div>
 
     <div>
+        <?php if ($canManage && ! empty($teamNotes)): ?>
+            <div class="side-panel team-notes">
+                <h3><?= icon('book', 15) ?> For your team</h3>
+                <p class="team-notes-lead">Staff-only articles that match this ticket. The assistant never shows these to the requester.</p>
+                <?php foreach ($teamNotes as $n): ?>
+                    <details class="team-note">
+                        <summary><?= esc($n['title']) ?><?php if (! empty($n['company'])): ?> <span class="badge-outline"><?= esc($n['company']) ?></span><?php endif ?></summary>
+                        <div class="team-note-body"><?= nl2br(esc((new \App\Libraries\KnowledgeBase())->excerpt($n))) ?></div>
+                    </details>
+                <?php endforeach ?>
+            </div>
+        <?php endif ?>
         <?php if ($canManage): ?>
             <div class="side-panel">
                 <h3><?= icon('edit', 15) ?> Update status</h3>

@@ -454,6 +454,7 @@ class TicketAssistant
             'history'             => array_slice($history, -self::HISTORY_LIMIT),
             'prior_context'       => (new PriorCases())->context($prior),
             'local_only'          => (int) ($fields['Confidential'] ?? 0) === 1,
+            'requester_email'     => (string) ($fields['Requester Email'] ?? ''),
         ];
     }
 

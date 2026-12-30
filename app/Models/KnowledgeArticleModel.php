@@ -10,7 +10,11 @@ class KnowledgeArticleModel extends Model
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;
-    protected $allowedFields = ['department_id', 'title', 'keywords', 'body', 'is_active'];
+    protected $allowedFields = ['department_id', 'title', 'keywords', 'body', 'is_active', 'audience', 'company'];
+
+    public const AUDIENCE_EVERYONE = 'everyone';
+    public const AUDIENCE_STAFF    = 'staff';
+    public const AUDIENCES         = [self::AUDIENCE_EVERYONE, self::AUDIENCE_STAFF];
 
     public const TITLE_MAX    = 150;
     public const KEYWORDS_MAX = 255;

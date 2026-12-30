@@ -14,11 +14,42 @@ class KnowledgeBase
 
     private const MAX_SCAN = 400;
 
-    private const VECTOR_COLUMNS = 'id, department_id, title, keywords, body, embedding, embedding_model, embedding_hash';
+    private const VECTOR_COLUMNS = 'id, department_id, title, keywords, body, audience, company, source_file_id, embedding, embedding_model, embedding_hash';
 
     public const MIN_MEANING = 0.45;
     public const MARGIN      = 0.12;
     public const WORD_WEIGHT = 0.15;
+
+    private ?string $audience = null;
+    private ?string $company  = null;
+
+    public function forRequester(?string $company = null): static
+    {
+        $this->audience = 'everyone';
+        $this->company  = $company === null ? null : trim($company);
+
+        return $this;
+    }
+
+    public function staffMatches(string $department, string $text, ?string $company = null, int $limit = self::LIMIT): array
+    {
+        $text = trim($text);
+
+        if (mb_strlen($text) < 3) {
+            return [];
+        }
+
+        $this->audience = 'staff';
+        $this->company  = $company === null ? null : trim($company);
+
+        try {
+            return $this->byWords((new DepartmentModel())->idFor($department), $text, $limit);
+        } catch (\Throwable $e) {
+            log_message('error', 'Team article search failed: {message}', ['message' => $e->getMessage()]);
+
+            return [];
+        }
+    }
 
     public function relevant(string $department, string $text, int $limit = self::LIMIT): array
     {
@@ -80,7 +111,23 @@ class KnowledgeBase
             $builder->orWhere('department_id', $departmentId);
         }
 
-        return $builder->groupEnd();
+        $builder->groupEnd();
+
+        if ($this->audience !== null) {
+            $builder->where('audience', $this->audience);
+        }
+
+        if ($this->company !== null) {
+            $builder->groupStart()->where('company IS NULL', null, false);
+
+            if ($this->company !== '') {
+                $builder->orWhere('company', $this->company);
+            }
+
+            $builder->groupEnd();
+        }
+
+        return $builder;
     }
 
     private function byMeaning(?int $departmentId, string $text, int $limit): ?array
@@ -217,7 +264,7 @@ class KnowledgeBase
             $match = 'MATCH(title, keywords, body) AGAINST (' . $db->escape($text) . ' IN NATURAL LANGUAGE MODE)';
 
             $rows = $builder
-                ->select('id, department_id, title, keywords, body, ' . $match . ' AS score', false)
+                ->select('id, department_id, title, keywords, body, audience, company, source_file_id, ' . $match . ' AS score', false)
                 ->where($match, null, false)
                 ->orderBy('score', 'DESC')
                 ->limit($limit * 3)
@@ -240,7 +287,7 @@ class KnowledgeBase
         }
         $builder->groupEnd();
 
-        return $builder->select('id, department_id, title, keywords, body')->orderBy('id', 'ASC')->limit($limit)->get()->getResultArray();
+        return $builder->select('id, department_id, title, keywords, body, audience, company, source_file_id')->orderBy('id', 'ASC')->limit($limit)->get()->getResultArray();
     }
 
     private function strongest(array $rows, int $limit): array

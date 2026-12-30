@@ -102,7 +102,11 @@ class KnowledgeFiles
             return false;
         }
 
-        if ((int) $file['shareable'] === 1) {
+        if ((int) $file['shareable'] === 1 && ($file['audience'] ?? 'everyone') !== 'staff') {
+            return true;
+        }
+
+        if (($file['audience'] ?? 'everyone') === 'staff' && ($user['role'] ?? 'requester') !== 'requester') {
             return true;
         }
 
@@ -264,6 +268,8 @@ class KnowledgeFiles
             'extension'     => $extension,
             'size'          => (int) filesize($directory . $stored),
             'ai_use'        => $input['ai_use'] ?? KnowledgeFileModel::USE_NONE,
+            'audience'      => $input['audience'] ?? 'everyone',
+            'company'       => $input['company'] ?? null,
             'shareable'     => ! empty($input['shareable']) ? 1 : 0,
             'read_status'   => KnowledgeFileModel::STATUS_NONE,
             'uploaded_by'   => $user['id'] ?? null,
@@ -396,7 +402,7 @@ class KnowledgeFiles
         }
 
         try {
-            $builder = $this->files->where('shareable', 1)->groupStart()->where('article_id', (int) ($article['id'] ?? 0));
+            $builder = $this->files->where('shareable', 1)->where('audience', 'everyone')->groupStart()->where('article_id', (int) ($article['id'] ?? 0));
 
             if ($ids !== []) {
                 $builder->orWhereIn('id', $ids);
@@ -428,7 +434,7 @@ class KnowledgeFiles
         $departmentId = (new DepartmentModel())->idFor($department);
 
         try {
-            $builder = $this->files->where('shareable', 1)->groupStart()->where('department_id IS NULL', null, false);
+            $builder = $this->files->where('shareable', 1)->where('audience', 'everyone')->groupStart()->where('department_id IS NULL', null, false);
 
             if ($departmentId !== null) {
                 $builder->orWhere('department_id', $departmentId);
@@ -516,6 +522,8 @@ class KnowledgeFiles
             'keywords'       => $keywords === '' ? null : mb_substr($keywords, 0, KnowledgeArticleModel::KEYWORDS_MAX),
             'body'           => mb_substr($body, 0, KnowledgeArticleModel::BODY_MAX),
             'is_active'      => 1,
+            'audience'       => $file['audience'] ?? 'everyone',
+            'company'        => $file['company'] ?? null,
             'source_file_id' => (int) $file['id'],
             'created_at'     => $now,
             'updated_at'     => $now,

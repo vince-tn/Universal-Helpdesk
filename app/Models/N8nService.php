@@ -24,7 +24,7 @@ class N8nService
     {
         $department = (string) ($submission['Submitting Department'] ?? '');
         $request    = (string) ($submission['Request'] ?? '');
-        $knowledge  = new KnowledgeBase();
+        $knowledge  = (new KnowledgeBase())->forRequester(self::companyOf((string) ($submission['Requester Email'] ?? '')));
         $articles   = $knowledge->relevant($department, $request);
         $routing    = new RoutingDirectory();
         $options    = $routing->shortlist($request, $department, (string) ($submission['Submitting Role'] ?? ''));
@@ -60,13 +60,14 @@ class N8nService
     public function chat(array $payload): ?array
     {
         $localOnly = ! empty($payload['local_only']);
-        unset($payload['local_only']);
+        $email     = (string) ($payload['requester_email'] ?? '');
+        unset($payload['local_only'], $payload['requester_email']);
 
         $ticket     = $payload['ticket'] ?? [];
         $department = (string) (($ticket['responsible_department'] ?? '') ?: ($ticket['submitting_department'] ?? ''));
 
         $payload['prefer_cloud'] = $this->cloudFor($department, $localOnly) ? 'Yes' : 'No';
-        $knowledge  = new KnowledgeBase();
+        $knowledge  = (new KnowledgeBase())->forRequester(self::companyOf($email));
         $question   = trim(($ticket['request_body'] ?? '') . ' ' . ($payload['message'] ?? ''));
 
         $articles = $knowledge->relevant($department, $question);
@@ -101,6 +102,23 @@ class N8nService
             'matched_prior'    => (string) ($item['matched_prior'] ?? ''),
             'articles'         => $articles,
         ];
+    }
+
+    public static function companyOf(string $email): string
+    {
+        $email = strtolower(trim($email));
+
+        if ($email === '') {
+            return '';
+        }
+
+        try {
+            $user = (new \App\Models\UserModel())->findByEmail($email);
+        } catch (\Throwable $e) {
+            return '';
+        }
+
+        return trim((string) ($user['company'] ?? ''));
     }
 
     public function cloudAllowed(string $department): bool

@@ -6,6 +6,21 @@
     $isGlobal = $department['id'] === null;
     $base     = '/admin/departments/' . (int) $pageId;
 
+    $reach = static function (string $prefix, ?string $audience, ?string $company): string {
+        $audience = $audience === 'staff' ? 'staff' : 'everyone';
+        $out  = '<div class="field"><label for="' . $prefix . '-aud">Who gets it</label><select id="' . $prefix . '-aud" name="audience">';
+        $out .= '<option value="everyone"' . ($audience === 'everyone' ? ' selected' : '') . '>Everyone</option>';
+        $out .= '<option value="staff"' . ($audience === 'staff' ? ' selected' : '') . '>Staff only</option>';
+        $out .= '</select></div>';
+        $out .= '<div class="field"><label for="' . $prefix . '-co">Company</label><select id="' . $prefix . '-co" name="company">';
+        $out .= '<option value="">All companies</option>';
+        foreach (companies() as $co) {
+            $out .= '<option value="' . esc($co, 'attr') . '"' . ((string) $company === $co ? ' selected' : '') . '>' . esc($co) . '</option>';
+        }
+
+        return $out . '</select></div>';
+    };
+
     $kinds = [
         'instruction' => [
             'label' => 'Rule for the assistant',
@@ -119,6 +134,8 @@
             <textarea id="new-body" name="body" rows="5" maxlength="<?= (int) $limits['body'] ?>" placeholder="One problem per article. The steps, in order, exactly as your team would give them." required><?= esc(old('body')) ?></textarea>
             <div class="field-hint">Up to <?= number_format((int) $limits['body']) ?> characters. One problem per article works best: the assistant only receives the two or three that match a ticket.</div>
         </div>
+        <div class="dept-grid reach"><?= $reach('new', old('audience'), old('company')) ?></div>
+        <div class="field-hint reach-hint">Staff only: the assistant never uses it, and your team sees it beside matching tickets. Company: only people from that company get it.</div>
         <button type="submit" class="btn btn-sm"><?= icon('plus', 15) ?> Add article</button>
     </form>
 </div>
@@ -156,6 +173,7 @@
                 <label for="b-<?= (int) $a['id'] ?>">What to tell them</label>
                 <textarea id="b-<?= (int) $a['id'] ?>" name="body" rows="4" maxlength="<?= (int) $limits['body'] ?>" required><?= esc($a['body']) ?></textarea>
             </div>
+            <div class="dept-grid reach"><?= $reach('a' . (int) $a['id'], $a['audience'] ?? null, $a['company'] ?? null) ?></div>
             <div class="kb-attached">
                 <?php foreach ($attached[(int) $a['id']] ?? [] as $f): ?>
                     <a class="kb-attached-file" href="<?= esc(\App\Libraries\KnowledgeFiles::url($f), 'attr') ?>" target="_blank" rel="noopener" title="<?= esc($f['original_name'], 'attr') ?>">
@@ -195,6 +213,8 @@
             <input type="hidden" name="ai_use" value="none">
             <input type="hidden" name="shareable" value="1">
             <input type="hidden" name="article_id" value="<?= (int) $a['id'] ?>">
+            <input type="hidden" name="audience" value="<?= esc($a['audience'] ?? 'everyone', 'attr') ?>">
+            <input type="hidden" name="company" value="<?= esc((string) ($a['company'] ?? ''), 'attr') ?>">
         </form>
         <form id="kd-<?= (int) $a['id'] ?>" action="/admin/departments/knowledge/<?= (int) $a['id'] ?>/delete" method="post"
               onsubmit="return confirm('Delete this article?')" hidden>
@@ -262,6 +282,7 @@
             </fieldset>
         </div>
 
+        <div class="dept-grid reach"><?= $reach('kb', old('audience'), old('company')) ?></div>
         <button type="submit" class="btn btn-sm" data-kb-submit><?= icon('plus', 15) ?> Upload</button>
     </form>
 </div>
@@ -285,6 +306,8 @@
                     <span class="kb-file-tags">
                         <?php if ($f['ai_use'] === 'learn'): ?><span class="kb-tag"><?= icon('sparkle', 12) ?> Learns</span><?php endif ?>
                         <?php if ($f['ai_use'] === 'rules'): ?><span class="kb-tag"><?= icon('shield', 12) ?> Rules</span><?php endif ?>
+                        <?php if (($f['audience'] ?? '') === 'staff'): ?><span class="kb-tag"><?= icon('shield', 12) ?> Staff only</span><?php endif ?>
+                        <?php if (! empty($f['company'])): ?><span class="kb-tag"><?= esc($f['company']) ?></span><?php endif ?>
                         <?php if ((int) $f['shareable'] === 1): ?><span class="kb-tag is-share"><?= icon('send', 12) ?> Sent on request</span><?php endif ?>
                     </span>
                     <span class="kb-file-note"><?= $failed ? icon('flag', 13) . ' ' : '' ?><?= esc((string) ($f['read_note'] ?? '')) ?></span>
@@ -314,6 +337,7 @@
                                 <select id="kf-a-<?= $fid ?>" name="article_id"><?= $articleOptions($articles, $f['article_id']) ?></select>
                             </div>
                         <?php endif ?>
+                        <?= $reach('kf' . $fid, $f['audience'] ?? null, $f['company'] ?? null) ?>
                         <label class="kb-choice">
                             <input type="checkbox" name="shareable" value="1" <?= (int) $f['shareable'] === 1 ? 'checked' : '' ?>>
                             <span>Send it to people who ask for it</span>
