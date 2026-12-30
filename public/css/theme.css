@@ -2059,3 +2059,7 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .pick-chip input:checked + span svg { width: 14px; opacity: 1; margin-right: 0; }
 .pick-chip input:focus-visible + span { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
 [data-theme="dark"] .pick-chip input:checked + span { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+@media (max-width: 640px) {
+  .pick-chip span { padding: 10px 15px; font-size: 14px; }
+  .form-card.narrow > form > .btn[type="submit"] { width: 100%; justify-content: center; }
+}
