@@ -2005,3 +2005,11 @@ tbody tr { animation: none; transition: background-color 0.12s ease; }
 .btn.is-busy:not(:has(> svg:first-child)) { position: relative; -webkit-text-fill-color: transparent; }
 .btn.is-busy:not(:has(> svg:first-child))::before { position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -8px; }
 .btn:focus-visible, .btn-chip:focus-visible, .btn-secondary:focus-visible, .icon-btn:focus-visible { outline-offset: -3px; }
+.sla-strip, .sla-strip.sla-at-risk, .sla-strip.sla-breached, .sla-strip.sla-paused, .sla-strip.sla-none { border-left: 1px solid var(--line-soft); }
+.sla-strip .v .sla-chip { font-size: 12.5px; padding: 3px 10px; margin-top: 2px; }
+.ai-tags { border-left: 1px solid var(--line-soft); border-image: none; }
+.msg.role-ai .msg-text, .msg[class*="kind-"] .msg-text, .msg-thinking .msg-text.typing { border-left: 1px solid var(--line-soft); }
+.msg.is-internal .msg-text { border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); }
+.dept-global, .dept-global:hover { border-left-width: 1px; border-left-color: var(--line); }
+.dept-global:hover { border-color: var(--ink-3); }
+.sw-taken, .sw-mine, .sw-pending, .rg-booking.is-taken, .rg-booking.is-mine, .rg-booking.is-pending { box-shadow: none; }

@@ -64,7 +64,7 @@
 </div>
 
 <div class="sla-strip <?= esc($slaClass) ?>">
-    <div><span class="k">SLA</span><span class="v"><?= esc(\App\Libraries\Sla::label($slaState)) ?></span></div>
+    <div><span class="k">SLA</span><span class="v"><span class="sla-chip <?= esc($slaClass) ?>"><?= esc(\App\Libraries\Sla::label($slaState)) ?></span></span></div>
     <div><span class="k">First response due</span><span class="v"><?= esc(format_when($meta['response_due_at'] ?? null) ?: 'Not set') ?><?= ! empty($meta['first_response_at']) ? ' <span class="by-user">answered ' . esc(format_when($meta['first_response_at'])) . '</span>' : '' ?></span></div>
     <div><span class="k">Resolve by</span><span class="v"><?= esc(format_when($meta['due_at'] ?? null) ?: 'Not set') ?></span></div>
     <?php if (! empty($meta['needed_by'])): ?>
